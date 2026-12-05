@@ -10,15 +10,15 @@ if TYPE_CHECKING:
 TAG = __name__
 logger = setup_logging()
 
-# 定义基础的函数描述模板
+# Định nghĩa mẫu mô tả hàm cơ bản
 SEARCH_FROM_RAGFLOW_FUNCTION_DESC = {
     "type": "function",
     "function": {
         "name": "search_from_ragflow",
-        "description": "从知识库中查询信息",
+        "description": "Tra cứu thông tin từ kho tri thức",
         "parameters": {
             "type": "object",
-            "properties": {"question": {"type": "string", "description": "查询的问题"}},
+            "properties": {"question": {"type": "string", "description": "Câu hỏi cần tra cứu"}},
             "required": ["question"],
         },
     },
@@ -29,9 +29,9 @@ SEARCH_FROM_RAGFLOW_FUNCTION_DESC = {
     "search_from_ragflow", SEARCH_FROM_RAGFLOW_FUNCTION_DESC, ToolType.SYSTEM_CTL
 )
 async def search_from_ragflow(conn: "ConnectionHandler", question=None):
-    # 确保字符串参数正确处理编码
+    # Đảm bảo tham số chuỗi xử lý đúng bảng mã
     if question and isinstance(question, str):
-        # 确保问题参数是UTF-8编码的字符串
+        # Đảm bảo tham số câu hỏi là chuỗi mã hóa UTF-8
         pass
     else:
         question = str(question) if question is not None else ""
@@ -44,41 +44,41 @@ async def search_from_ragflow(conn: "ConnectionHandler", question=None):
     url = base_url + "/api/v1/retrieval"
     headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
 
-    # 确保payload中的字符串都是UTF-8编码
+    # Đảm bảo các chuỗi trong payload đều được mã hóa UTF-8
     payload = {"question": question, "dataset_ids": dataset_ids}
 
     try:
-        # 使用ensure_ascii=False确保JSON序列化时正确处理中文
+        # Dùng ensure_ascii=False để đảm bảo xử lý đúng ký tự Unicode khi tuần tự hóa JSON
         async with httpx.AsyncClient(timeout=httpx.Timeout(5.0, connect=3.0), verify=False) as client:
             response = await client.post(url, json=payload, headers=headers)
 
-        # 显式设置响应的编码为utf-8
+        # Đặt rõ ràng bảng mã phản hồi là utf-8
         response.encoding = "utf-8"
 
         response.raise_for_status()
 
-        # 先获取文本内容，然后手动处理JSON解码
+        # Lấy nội dung văn bản trước, sau đó xử lý giải mã JSON thủ công
         response_text = response.text
 
         result = json.loads(response_text)
 
         if result.get("code") != 0:
-            error_detail = result.get("error", {}).get("detail", "未知错误")
+            error_detail = result.get("error", {}).get("detail", "Lỗi không xác định")
             error_message = result.get("error", {}).get("message", "")
             error_code = result.get("code", "")
 
-            # 安全地记录错误信息
+            # Ghi nhật ký thông tin lỗi một cách an toàn
             logger.bind(tag=TAG).error(
-                f"RAGFlow API调用失败，响应码：{error_code}，错误详情：{error_detail}，完整响应：{result}"
+                f"Gọi RAGFlow API thất bại, mã phản hồi: {error_code}, chi tiết lỗi: {error_detail}, toàn bộ phản hồi: {result}"
             )
 
-            # 构建详细的错误响应
-            error_response = f"RAG接口返回异常（错误码：{error_code}）"
+            # Tạo phản hồi lỗi chi tiết
+            error_response = f"Giao diện RAG trả về bất thường (mã lỗi: {error_code})"
 
             if error_message:
-                error_response += f"：{error_message}"
+                error_response += f": {error_message}"
             if error_detail:
-                error_response += f"\n详情：{error_detail}"
+                error_response += f"\nChi tiết: {error_detail}"
 
             return ActionResponse(Action.RESPONSE, None, error_response)
 
@@ -87,7 +87,7 @@ async def search_from_ragflow(conn: "ConnectionHandler", question=None):
         for chunk in chunks:
             content = chunk.get("content", "")
             if content:
-                # 安全地处理内容字符串
+                # Xử lý chuỗi nội dung một cách an toàn
                 if isinstance(content, str):
                     contents.append(content)
                 elif isinstance(content, bytes):
@@ -96,47 +96,47 @@ async def search_from_ragflow(conn: "ConnectionHandler", question=None):
                     contents.append(str(content))
 
         if contents:
-            # 组织知识库内容为引用模式
-            context_text = f"# 关于问题【{question}】查到知识库如下\n"
+            # Sắp xếp nội dung kho tri thức theo định dạng trích dẫn
+            context_text = f"# Kết quả tra cứu kho tri thức cho câu hỏi [{question}] như sau\n"
             context_text += "```\n\n\n".join(contents[:5])
             context_text += "\n```"
         else:
-            context_text = "根据知识库查询结果，没有相关信息。"
+            context_text = "Theo kết quả tra cứu kho tri thức, không có thông tin liên quan."
         return ActionResponse(Action.REQLLM, context_text, None)
 
     except httpx.TimeoutException as e:
-        error_response = "RAG接口请求超时"
-        error_response += "\n可能原因：RAGflow服务响应缓慢或网络延迟"
-        error_response += "\n解决方案：请稍后重试或检查RAGflow服务性能"
+        error_response = "Yêu cầu giao diện RAG hết thời gian chờ"
+        error_response += "\nNguyên nhân có thể: Dịch vụ RAGflow phản hồi chậm hoặc độ trễ mạng"
+        error_response += "\nGiải pháp: Vui lòng thử lại sau hoặc kiểm tra hiệu năng dịch vụ RAGflow"
         return ActionResponse(Action.RESPONSE, None, error_response)
 
     except httpx.HTTPStatusError as e:
         if hasattr(e.response, "status_code"):
             status_code = e.response.status_code
-            error_response = f"RAG接口HTTP错误（状态码：{status_code}）"
+            error_response = f"Lỗi HTTP giao diện RAG (mã trạng thái: {status_code})"
             try:
                 error_detail = e.response.json().get("error", {}).get("message", "")
                 if error_detail:
-                    error_response += f"\n错误详情：{error_detail}"
+                    error_response += f"\nChi tiết lỗi: {error_detail}"
             except:
                 pass
         else:
-            error_response = f"RAG接口HTTP异常：{str(e)}"
+            error_response = f"Ngoại lệ HTTP giao diện RAG: {str(e)}"
         return ActionResponse(Action.RESPONSE, None, error_response)
 
     except httpx.HTTPError as e:
-        error_response = "无法连接到RAG接口"
-        error_response += "\n可能原因：RAGflow服务地址错误或服务未运行"
-        error_response += "\n解决方案：请检查RAGflow服务地址配置和服务状态"
+        error_response = "Không thể kết nối đến giao diện RAG"
+        error_response += "\nNguyên nhân có thể: Địa chỉ dịch vụ RAGflow sai hoặc dịch vụ chưa chạy"
+        error_response += "\nGiải pháp: Vui lòng kiểm tra cấu hình địa chỉ và trạng thái dịch vụ RAGflow"
         return ActionResponse(Action.RESPONSE, None, error_response)
 
     except Exception as e:
-        # 其他异常
+        # Các ngoại lệ khác
         error_type = type(e).__name__
         logger.bind(tag=TAG).error(
-            f"RAGflow处理异常，异常类型：{error_type}，详情：{str(e)}"
+            f"Lỗi xử lý RAGflow, loại ngoại lệ: {error_type}, chi tiết: {str(e)}"
         )
 
-        # 提供详细的错误信息
-        error_response = f"RAG接口处理异常（{error_type}）：{str(e)}"
+        # Cung cấp thông tin lỗi chi tiết
+        error_response = f"Lỗi xử lý giao diện RAG ({error_type}): {str(e)}"
         return ActionResponse(Action.RESPONSE, None, error_response)

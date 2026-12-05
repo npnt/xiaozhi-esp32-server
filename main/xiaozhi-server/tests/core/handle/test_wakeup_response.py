@@ -40,7 +40,7 @@ def wakeup_runtime(tmp_path, monkeypatch):
                         struct.pack(
                             "<h", int(8000 * math.sin(2 * math.pi * 440 * i / 22050))
                         )
-                        # 1.1s 源音频：给重采样留裕量，规避重采样器 off-by-one
+                        # Audio nguồn 1.1s: chừa biên độ cho lấy mẫu lại, tránh lỗi off-by-one của bộ lấy mẫu lại
                         for i in range(int(22050 * 1.1))
                     )
                 )
@@ -101,7 +101,7 @@ def test_empty_synthesis_does_not_replace_cached_response(wakeup_runtime, tts_re
 
 
 def test_retained_file_skips_opus_roundtrip(wakeup_runtime, tmp_path, monkeypatch):
-    """保留文件路径必须直转 wav，不得经过 Opus 编解码。"""
+    """Đường dẫn tệp giữ lại phải chuyển trực tiếp sang wav, không được đi qua mã hóa/giải mã Opus."""
     from core.utils import util
 
     helloHandle, wakeup_cache, LocalTTS = wakeup_runtime

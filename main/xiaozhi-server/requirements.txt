@@ -1,17 +1,17 @@
 # -*- coding:utf-8 -*-
-#--------- 本项目推荐环境是python3.10，以下暂时不推荐升级的依赖
+#--------- Môi trường khuyến nghị của dự án là Python 3.10, các dependency dưới đây tạm thời không nên nâng cấp
 torch==2.2.2
 torchaudio==2.2.2
 numpy==1.26.4
-#--------- cozepy0.20.0要求websockets<15.0.0，以下暂时不推荐升级的依赖
+#--------- cozepy 0.20.0 yêu cầu websockets < 15.0.0, dependency dưới đây tạm thời không nên nâng cấp
 websockets==14.2
-#--------- 以下是可升级的依赖
+#--------- Dưới đây là các dependency có thể nâng cấp
 pyyml==0.0.2
 silero_vad==6.2.3
 opuslib_next==1.3.1
 pydub==0.25.1
 funasr==1.4.16
-# transformers>=5 要求 torch>=2.6，与本项目 torch 2.2.2 冲突（会禁用 PyTorch，fun_local 加载不了模型）
+# transformers>=5 yêu cầu torch>=2.6, xung đột với torch 2.2.2 của dự án (sẽ vô hiệu hóa PyTorch, fun_local không tải được mô hình)
 transformers<5
 openai==2.8.1
 google-generativeai==0.8.6
@@ -39,6 +39,6 @@ markitdown==0.1.8
 mcp-proxy==0.12.0
 PyJWT==2.15.1
 psutil==7.2.2
-portalocker==3.2.0  # 暂留 3.x：4.x 与 qdrant-client<1.20 的 portalocker<4.0 约束冲突 (PR #3360)
+portalocker==3.2.0  # Tạm giữ 3.x: 4.x xung đột với ràng buộc portalocker<4.0 của qdrant-client<1.20
 Jinja2==3.1.6
 vosk==0.3.45

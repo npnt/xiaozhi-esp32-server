@@ -14,7 +14,7 @@ from ..config.config_loader import load_config
 
 
 class TestRuntimeHttpServer:
-    def __init__(self, test_root: Path, host: str = "0.0.0.0", port: int = 8006) -> None:
+    def __init__(self, test_root: Path, host: str = "0.0.0.0", port: int = 8010) -> None:
         self.test_root = test_root
         self.host = host
         self.port = port
@@ -162,7 +162,7 @@ class TestRuntimeHttpServer:
                         "wakeword_config",
                         {},
                         success=False,
-                        error=f"读取唤醒词配置失败: {exc}",
+                        error=f"Đọc cấu hình từ đánh thức thất bại: {exc}",
                     )
 
             def _handle_bridge_request(self, bridge: WakewordEventBridge, raw_message: str) -> str | None:
@@ -191,7 +191,7 @@ class TestRuntimeHttpServer:
                             {},
                             request_id=request_id,
                             success=False,
-                            error=f"保存唤醒词配置失败: {exc}",
+                            error=f"Lưu cấu hình từ đánh thức thất bại: {exc}",
                         )
 
                 if message_type == "restart_wakeword_service":

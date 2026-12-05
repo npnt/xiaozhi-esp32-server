@@ -1,62 +1,62 @@
-# esp32固件编译
+# Biên dịch firmware ESP32
 
-## 第1步 准备你的ota地址
+## Bước 1: Chuẩn bị địa chỉ OTA của bạn
 
-如果你，使用的是本项目0.3.12版本，不管是简单Server部署还是全模块部署，都会有ota地址。
+Nếu bạn đang sử dụng phiên bản 0.3.12 của dự án này, dù là triển khai Server đơn giản hay triển khai toàn bộ module thì đều sẽ có địa chỉ OTA.
 
-由于简单Server部署和全模块部署的OTA地址设置方式不一样，请你选择下面的具体方式：
+Do cách thiết lập địa chỉ OTA của triển khai Server đơn giản và triển khai toàn bộ module khác nhau, vui lòng chọn đúng phương thức tương ứng bên dưới:
 
-### 如果你用的是简单Server部署
-此刻，请你用浏览器打开你的ota地址，例如我的ota地址
+### Nếu bạn dùng triển khai Server đơn giản
+Lúc này, hãy dùng trình duyệt mở địa chỉ OTA của bạn, ví dụ địa chỉ OTA của tôi là:
 ```
 http://192.168.1.25:8003/xiaozhi/ota/
 ```
-如果显示“OTA接口运行正常，向设备发送的websocket地址是：ws://xxx:8000/xiaozhi/v1/
+Nếu hiển thị "Giao diện OTA hoạt động bình thường, địa chỉ websocket gửi tới thiết bị là: ws://xxx:8000/xiaozhi/v1/".
 
-你可以启动`digital-human`模块后打开`index.html`测试一下，是否能连上ota页面输出的websocket地址。
+Bạn có thể khởi động module `digital-human` rồi mở `index.html` để kiểm tra thử xem có kết nối được với địa chỉ websocket mà trang OTA xuất ra hay không.
 
-如果访问不到，你需要到配置文件`.config.yaml`里修改`server.websocket`的地址，重启后再重新测试，直到`index.html`能正常访问。
+Nếu không thể truy cập được, bạn cần vào tệp cấu hình `.config.yaml` để sửa địa chỉ `server.websocket`, khởi động lại rồi kiểm tra lại cho đến khi `index.html` có thể truy cập bình thường.
 
-成功后，请往下进行第2步
+Sau khi thành công, vui lòng chuyển sang Bước 2.
 
-### 如果你用的是全模块部署
-此刻，请你用浏览器打开你的ota地址，例如我的ota地址
+### Nếu bạn dùng triển khai toàn bộ module
+Lúc này, hãy dùng trình duyệt mở địa chỉ OTA của bạn, ví dụ địa chỉ OTA của tôi là:
 ```
 http://192.168.1.25:8002/xiaozhi/ota/
 ```
 
-如果显示“OTA接口运行正常，websocket集群数量：X”。那就往下进行2步。
+Nếu hiển thị "Giao diện OTA hoạt động bình thường, số lượng cụm websocket: X". Thì hãy chuyển sang Bước 2.
 
-如果显示“OTA接口运行不正常”，大概是你还没在`智控台`配置`Websocket`地址。那就：
+Nếu hiển thị "Giao diện OTA hoạt động không bình thường", có thể là bạn chưa cấu hình địa chỉ `Websocket` trong `Bảng điều khiển thông minh`. Khi đó hãy:
 
-- 1、使用超级管理员登录智控台
+- 1. Đăng nhập vào Bảng điều khiển thông minh bằng tài khoản quản trị viên cấp cao (Super Admin)
 
-- 2、顶部菜单点击`参数管理`
+- 2. Trên menu phía trên, nhấn vào `Quản lý tham số`
 
-- 3、在列表中找到`server.websocket`项目，输入你的`Websocket`地址。例如我的就是
+- 3. Tìm mục `server.websocket` trong danh sách, nhập địa chỉ `Websocket` của bạn. Ví dụ của tôi là:
 
 ```
 ws://192.168.1.25:8000/xiaozhi/v1/
 ```
 
-配置完后，再使用浏览器刷新你的ota接口地址，看看是不是正常了。如果还不正常就，就再次确认一下Websocket是否正常启动，是否配置了Websocket地址。
+Sau khi cấu hình xong, hãy tải lại địa chỉ giao diện OTA trên trình duyệt để xem đã hoạt động bình thường chưa. Nếu vẫn chưa bình thường, hãy kiểm tra lại xem Websocket đã khởi động bình thường chưa và đã cấu hình địa chỉ Websocket hay chưa.
 
-## 第2步 配置环境
-先按照这个教程配置项目环境[《Windows搭建 ESP IDF 5.3.2开发环境以及编译小智》](https://icnynnzcwou8.feishu.cn/wiki/JEYDwTTALi5s2zkGlFGcDiRknXf)
+## Bước 2: Cấu hình môi trường
+Trước tiên hãy cấu hình môi trường dự án theo hướng dẫn này: [《Thiết lập môi trường phát triển ESP IDF 5.3.2 trên Windows và biên dịch XiaoZhi》](https://icnynnzcwou8.feishu.cn/wiki/JEYDwTTALi5s2zkGlFGcDiRknXf)
 
-## 第3步 打开配置文件
-配置好编译环境后，下载虾哥iaozhi-esp32项目源码，
+## Bước 3: Mở tệp cấu hình
+Sau khi cấu hình xong môi trường biên dịch, hãy tải mã nguồn dự án xiaozhi-esp32 của Xiage,
 
-从这里下载虾哥[xiaozhi-esp32项目源码](https://github.com/78/xiaozhi-esp32)。
+Tải tại đây: [Mã nguồn dự án xiaozhi-esp32](https://github.com/78/xiaozhi-esp32).
 
-下载后，打开`xiaozhi-esp32/main/Kconfig.projbuild`文件。
+Sau khi tải xuống, mở tệp `xiaozhi-esp32/main/Kconfig.projbuild`.
 
-## 第4步 修改OTA地址
+## Bước 4: Sửa địa chỉ OTA
 
-找到`OTA_URL`的`default`的内容，把`https://api.tenclass.net/xiaozhi/ota/`
-   改成你自己的地址，例如，我的接口地址是`http://192.168.1.25:8002/xiaozhi/ota/`，就把内容改成这个。
+Tìm nội dung `default` của `OTA_URL`, đổi `https://api.tenclass.net/xiaozhi/ota/`
+   thành địa chỉ của riêng bạn, ví dụ địa chỉ giao diện của tôi là `http://192.168.1.25:8002/xiaozhi/ota/`, thì hãy sửa nội dung thành địa chỉ này.
 
-修改前：
+Trước khi sửa:
 ```
 config OTA_URL
     string "Default OTA URL"
@@ -64,7 +64,7 @@ config OTA_URL
     help
         The application will access this URL to check for new firmwares and server address.
 ```
-修改后：
+Sau khi sửa:
 ```
 config OTA_URL
     string "Default OTA URL"
@@ -73,66 +73,65 @@ config OTA_URL
         The application will access this URL to check for new firmwares and server address.
 ```
 
-## 第4步 设置编译参数
+## Bước 4: Thiết lập tham số biên dịch
 
-设置编译参数
+Thiết lập tham số biên dịch
 
 ```
-# 终端命令行进入xiaozhi-esp32的根目录
+# Mở terminal và di chuyển vào thư mục gốc của xiaozhi-esp32
 cd xiaozhi-esp32
-# 例如我使用的板子是esp32s3，所以设置编译目标为esp32s3，如果你的板子是其他型号，请替换成对应的型号
+# Ví dụ bo mạch tôi dùng là esp32s3, nên đặt mục tiêu biên dịch là esp32s3; nếu bo mạch của bạn là model khác, hãy thay bằng model tương ứng
 idf.py set-target esp32s3
-# 进入菜单配置
+# Vào menu cấu hình
 idf.py menuconfig
 ```
 
-进入菜单配置后，再进入`Xiaozhi Assistant`，将`BOARD_TYPE`设置你板子的具体型号
-保存退出，回到终端命令行。
+Sau khi vào menu cấu hình, tiếp tục vào `Xiaozhi Assistant`, thiết lập `BOARD_TYPE` thành đúng model cụ thể của bo mạch bạn đang dùng.
+Lưu lại và thoát ra, quay về cửa sổ dòng lệnh terminal.
 
-## 第5步 编译固件
+## Bước 5: Biên dịch firmware
 
 ```
 idf.py build
 ```
 
-## 第6步 打包bin固件
+## Bước 6: Đóng gói firmware bin
 
 ```
 cd scripts
 python release.py
 ```
 
-上面的打包命令执行完成后，会在项目根目录下的`build`目录下生成固件文件`merged-binary.bin`。
-这个`merged-binary.bin`就是要烧录到硬件上的固件文件。
+Sau khi lệnh đóng gói trên chạy xong, tệp firmware `merged-binary.bin` sẽ được tạo trong thư mục `build` dưới thư mục gốc của dự án.
+`merged-binary.bin` chính là tệp firmware dùng để nạp vào phần cứng.
 
-注意：如果执行到第二命令后，报了“zip”相关的错误，请忽略这个错误，只要`build`目录下生成固件文件`merged-binary.bin`
-，对你没有太大影响，请继续。
+Lưu ý: Nếu sau khi chạy lệnh thứ hai mà gặp báo lỗi liên quan đến "zip", hãy bỏ qua lỗi này; miễn là tệp firmware `merged-binary.bin` đã được tạo trong thư mục `build` thì sẽ không ảnh hưởng lớn đến bạn, hãy tiếp tục các bước sau.
 
-## 第7步 烧录固件
-   将esp32设备连接电脑，使用chrome浏览器，打开以下网址
+## Bước 7: Nạp firmware
+   Kết nối thiết bị ESP32 với máy tính, sử dụng trình duyệt Chrome và mở đường dẫn sau:
 
 ```
 https://espressif.github.io/esp-launchpad/
 ```
 
-打开这个教程，[Flash工具/Web端烧录固件（无IDF开发环境）](https://ccnphfhqs21z.feishu.cn/wiki/Zpz4wXBtdimBrLk25WdcXzxcnNS)。
-翻到：`方式二：ESP-Launchpad 浏览器WEB端烧录`，从`3. 烧录固件/下载到开发板`开始，按照教程操作。
+Mở hướng dẫn này: [Công cụ Flash / Nạp firmware trên nền Web (không cần môi trường phát triển IDF)](https://ccnphfhqs21z.feishu.cn/wiki/Zpz4wXBtdimBrLk25WdcXzxcnNS).
+Cuộn đến mục: `Phương thức 2: Nạp qua trình duyệt WEB ESP-Launchpad`, bắt đầu thực hiện theo hướng dẫn từ mục `3. Nạp firmware / Tải xuống bo mạch phát triển`.
 
-烧录成功且联网成功后，通过唤醒词唤醒小智，留意server端输出的控制台信息。
+Sau khi nạp thành công và kết nối mạng thành công, hãy đánh thức XiaoZhi bằng từ đánh thức và theo dõi thông tin console do phía server xuất ra.
 
-## 常见问题
-以下是一些常见问题，供参考：
+## Câu hỏi thường gặp
+Dưới đây là một số câu hỏi thường gặp để bạn tham khảo:
 
-[1、为什么我说的话，小智识别出来很多韩文、日文、英文](./FAQ.md)
+[1. Tại sao những gì tôi nói lại bị XiaoZhi nhận diện thành nhiều tiếng Hàn, tiếng Nhật, tiếng Anh?](./FAQ.md)
 
-[2、为什么会出现“TTS 任务出错 文件不存在”？](./FAQ.md)
+[2. Tại sao xuất hiện lỗi "TTS task error file does not exist"?](./FAQ.md)
 
-[3、TTS 经常失败，经常超时](./FAQ.md)
+[3. TTS thường xuyên thất bại, thường xuyên bị timeout](./FAQ.md)
 
-[4、使用Wifi能连接自建服务器，但是4G模式却接不上](./FAQ.md)
+[4. Dùng WiFi có thể kết nối tới server tự dựng, nhưng chuyển sang chế độ 4G lại không kết nối được](./FAQ.md)
 
-[5、如何提高小智对话响应速度？](./FAQ.md)
+[5. Làm thế nào để cải thiện tốc độ phản hồi hội thoại của XiaoZhi?](./FAQ.md)
 
-[6、我说话很慢，停顿时小智老是抢话](./FAQ.md)
+[6. Tôi nói rất chậm, mỗi khi ngừng lại là XiaoZhi lại ngắt lời](./FAQ.md)
 
-[7、我想通过小智控制电灯、空调、远程开关机等操作](./FAQ.md)
+[7. Tôi muốn điều khiển đèn, điều hòa, bật/tắt máy từ xa thông qua XiaoZhi](./FAQ.md)

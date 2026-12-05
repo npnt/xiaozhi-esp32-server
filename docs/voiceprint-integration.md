@@ -1,38 +1,38 @@
-# 声纹识别启用指南
+# Hướng dẫn kích hoạt nhận diện vân giọng (Voiceprint)
 
-本教程包含3个部分
-- 1、如何部署声纹识别这个服务
-- 2、全模块部署时，怎么配置声纹识别接口
-- 3、最简化部署时，怎么配置声纹识别
+Hướng dẫn này gồm 3 phần:
+- 1. Cách triển khai dịch vụ nhận diện vân giọng
+- 2. Cách cấu hình API nhận diện vân giọng khi triển khai đầy đủ các mô-đun
+- 3. Cách cấu hình nhận diện vân giọng khi triển khai tối giản
 
-# 1、如何部署声纹识别这个服务
+# 1. Cách triển khai dịch vụ nhận diện vân giọng
 
-## 第一步，下载声纹识别项目源码
+## Bước 1: Tải mã nguồn dự án nhận diện vân giọng
 
-浏览器打开[声纹识别项目地址](https://github.com/xinnan-tech/voiceprint-api)
+Mở trình duyệt và truy cập [địa chỉ dự án nhận diện vân giọng](https://github.com/xinnan-tech/voiceprint-api).
 
-打开完，找到页面中一个绿色的按钮，写着`Code`的按钮，点开它，然后你就看到`Download ZIP`的按钮。
+Sau khi mở trang, tìm nút màu xanh lá có chữ `Code`, nhấn vào đó, bạn sẽ thấy nút `Download ZIP`.
 
-点击它，下载本项目源码压缩包。下载到你电脑后，解压它，此时它的名字可能叫`voiceprint-api-main`
-你需要把它重命名成`voiceprint-api`。
+Nhấn vào nút đó để tải tệp nén mã nguồn của dự án. Sau khi tải về máy tính, hãy giải nén; lúc này thư mục có thể mang tên `voiceprint-api-main`.
+Bạn cần đổi tên thư mục này thành `voiceprint-api`.
 
-## 第二步， 创建数据库和表
+## Bước 2: Kiểm tra kết nối cơ sở dữ liệu và mở cổng
 
-声纹识别需要依赖`mysql`数据库。如果你之前已经部署`智控台`，说明你已经安装了`mysql`。你可以共用它。
+Tính năng nhận diện vân giọng phụ thuộc vào cơ sở dữ liệu `mysql`. Nếu trước đó bạn đã triển khai `Bảng điều khiển thông minh`, nghĩa là bạn đã cài đặt `mysql` và có thể dùng chung cơ sở dữ liệu này.
 
-你可以试一下在宿主机使用`telnet`命令，看看能不能正常访问`mysql`的`3306`端口。
+Bạn có thể thử dùng lệnh `telnet` trên máy chủ (host) để kiểm tra xem có thể truy cập bình thường vào cổng `3306` của `mysql` hay không:
 ```
 telnet 127.0.0.1 3306
 ```
-如果能访问到3306端口，请忽略以下的内容，直接进入第三步。
+Nếu truy cập được vào cổng 3306, vui lòng bỏ qua nội dung bên dưới và chuyển thẳng sang Bước 3.
 
-如果不能访问，你需要回忆一下，你的`mysql`是怎么安装的。
+Nếu không thể truy cập, bạn cần kiểm tra lại cách bạn đã cài đặt `mysql`.
 
-如果你的mysql是通过自己使用安装包安装的，说明你的`mysql`做了网络隔离。你可能先解决访问`mysql`的`3306`端口这个问题。
+Nếu `mysql` được bạn tự cài đặt bằng gói cài đặt riêng, điều đó có nghĩa là `mysql` đang bị cô lập mạng. Bạn cần xử lý vấn đề truy cập cổng `3306` của `mysql` trước.
 
-如果你`mysql`是通过本项目的`docker-compose_all.yml`安装的。你需要找一下你当时创建数据库的`docker-compose_all.yml`文件，修改以下的内容
+Nếu `mysql` của bạn được cài đặt thông qua tệp `docker-compose_all.yml` của dự án này, bạn cần tìm lại tệp `docker-compose_all.yml` đã dùng để khởi tạo cơ sở dữ liệu và chỉnh sửa nội dung sau:
 
-修改前
+Trước khi sửa:
 ```
   xiaozhi-esp32-server-db:
     ...
@@ -42,7 +42,7 @@ telnet 127.0.0.1 3306
       - "3306:3306"
 ```
 
-修改后
+Sau khi sửa:
 ```
   xiaozhi-esp32-server-db:
     ...
@@ -52,23 +52,23 @@ telnet 127.0.0.1 3306
       - "3306:3306"
 ```
 
-注意是将`xiaozhi-esp32-server-db`下面的`expose`改成`ports`。改完后，需要重新启动。以下是重启mysql的命令：
+Lưu ý là đổi `expose` bên dưới `xiaozhi-esp32-server-db` thành `ports`. Sau khi sửa xong, cần khởi động lại. Dưới đây là lệnh khởi động lại mysql:
 
 ```
-# 进入你docker-compose_all.yml所在的文件夹，例如我的是xiaozhi-server
+# Truy cập vào thư mục chứa tệp docker-compose_all.yml của bạn, ví dụ của tôi là xiaozhi-server
 cd xiaozhi-server
 docker compose -f docker-compose_all.yml down
 docker compose -f docker-compose.yml up -d
 ```
 
-启动完后，在宿主机再使用`telnet`命令，看看能不能正常访问`mysql`的`3306`端口。
+Sau khi khởi động xong, sử dụng lại lệnh `telnet` trên máy chủ để kiểm tra xem đã truy cập được cổng `3306` của `mysql` hay chưa:
 ```
 telnet 127.0.0.1 3306
 ```
-正常来说这样就可以访问的了。
+Thông thường như vậy là đã có thể truy cập bình thường.
 
-## 第三步， 创建数据库和表
-如果你的宿主机，能正常访问mysql数据库，那就在mysql上创建一个名字为`voiceprint_db`的数据库和`voiceprints`表。
+## Bước 3: Tạo cơ sở dữ liệu và bảng
+Nếu máy chủ của bạn có thể truy cập bình thường vào cơ sở dữ liệu mysql, hãy tạo trên mysql một cơ sở dữ liệu tên là `voiceprint_db` và bảng `voiceprints`:
 
 ```
 CREATE DATABASE voiceprint_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -85,13 +85,13 @@ CREATE TABLE voiceprints (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 ```
 
-## 第四步， 配置数据库连接
+## Bước 4: Cấu hình kết nối cơ sở dữ liệu
 
-进入`voiceprint-api`文件夹，创建名字为`data`的文件夹。
+Truy cập vào thư mục `voiceprint-api`, tạo một thư mục tên là `data`.
 
-把`voiceprint-api`根目录里的`voiceprint.yaml`，复制到`data`的文件夹，将它重命名为`.voiceprint.yaml`
+Sao chép tệp `voiceprint.yaml` từ thư mục gốc của `voiceprint-api` vào thư mục `data`, sau đó đổi tên thành `.voiceprint.yaml`.
 
-接下来，你需要重点配置一下`.voiceprint.yaml`里的数据库连接。
+Tiếp theo, bạn cần tập trung cấu hình phần kết nối cơ sở dữ liệu trong tệp `.voiceprint.yaml`:
 
 ```
 mysql:
@@ -102,32 +102,32 @@ mysql:
   database: "voiceprint_db"
 ```
 
-注意！由于你的声纹识别服务是使用docker部署，`host`需要填写成你`mysql所在机器的局域网ip`。
+Lưu ý! Vì dịch vụ nhận diện vân giọng của bạn được triển khai bằng docker, `host` cần được điền là `IP mạng LAN của máy đang chạy mysql`.
 
-注意！由于你的声纹识别服务是使用docker部署，`host`需要填写成你`mysql所在机器的局域网ip`。
+Lưu ý! Vì dịch vụ nhận diện vân giọng của bạn được triển khai bằng docker, `host` cần được điền là `IP mạng LAN của máy đang chạy mysql`.
 
-注意！由于你的声纹识别服务是使用docker部署，`host`需要填写成你`mysql所在机器的局域网ip`。
+Lưu ý! Vì dịch vụ nhận diện vân giọng của bạn được triển khai bằng docker, `host` cần được điền là `IP mạng LAN của máy đang chạy mysql`.
 
-## 第五步，启动程序
-这个项目是一个很简单的项目，建议使用docker运行。不过如果你不想使用docker运行，你可以参考[这个页面](https://github.com/xinnan-tech/voiceprint-api/blob/main/README.md)使用源码运行。以下是docker运行的方法
+## Bước 5: Khởi chạy chương trình
+Đây là một dự án rất đơn giản, khuyến nghị chạy bằng docker. Tuy nhiên, nếu bạn không muốn dùng docker, có thể tham khảo [trang này](https://github.com/xinnan-tech/voiceprint-api/blob/main/README.md) để chạy trực tiếp từ mã nguồn. Dưới đây là cách chạy bằng docker:
 
 ```
-# 进入本项目源码根目录
+# Truy cập vào thư mục gốc chứa mã nguồn của dự án
 cd voiceprint-api
 
-# 清除缓存
+# Xóa bộ nhớ đệm
 docker compose -f docker-compose.yml down
 docker stop voiceprint-api
 docker rm voiceprint-api
 docker rmi ghcr.nju.edu.cn/xinnan-tech/voiceprint-api:latest
 
-# 启动docker容器
+# Khởi chạy container docker
 docker compose -f docker-compose.yml up -d
-# 查看日志
+# Xem nhật ký (log)
 docker logs -f voiceprint-api
 ```
 
-此时，日志里会输出类似以下的日志
+Lúc này, trong log sẽ hiển thị nội dung tương tự như sau:
 ```
 250711 INFO-🚀 开始: 生产环境服务启动（Uvicorn），监听地址: 0.0.0.0:8005
 250711 INFO-============================================================
@@ -135,90 +135,89 @@ docker logs -f voiceprint-api
 250711 INFO-============================================================
 ```
 
-请你把声纹接口地址复制出来：
+Vui lòng sao chép địa chỉ API vân giọng ra ngoài:
 
-由于你是docker部署，切不可直接使用上面的地址！
+Vì bạn triển khai bằng docker, tuyệt đối không được sử dụng trực tiếp địa chỉ ở trên!
 
-由于你是docker部署，切不可直接使用上面的地址！
+Vì bạn triển khai bằng docker, tuyệt đối không được sử dụng trực tiếp địa chỉ ở trên!
 
-由于你是docker部署，切不可直接使用上面的地址！
+Vì bạn triển khai bằng docker, tuyệt đối không được sử dụng trực tiếp địa chỉ ở trên!
 
-你先把地址复制出来，放在一个草稿里，你要知道你的电脑的局域网ip是什么，例如我的电脑局域网ip是`192.168.1.25`，那么
-原来我的接口地址
+Trước tiên hãy sao chép địa chỉ đó vào một bản nháp, sau đó xác định IP mạng LAN của máy tính bạn là gì. Ví dụ IP mạng LAN máy tính của tôi là `192.168.1.25`, thì địa chỉ API ban đầu của tôi:
 ```
 http://127.0.0.1:8005/voiceprint/health?key=abcd
 
 ```
-就要改成
+sẽ phải sửa thành:
 ```
 http://192.168.1.25:8005/voiceprint/health?key=abcd
 ```
 
-改好后，请使用浏览器直接访问`声纹接口地址`。当浏览器出现类似这样的代码，说明是成功了。
+Sau khi sửa xong, hãy dùng trình duyệt truy cập trực tiếp `địa chỉ API vân giọng` này. Khi trình duyệt hiển thị đoạn mã tương tự như sau là đã thành công:
 ```
 {"total_voiceprints":0,"status":"healthy"}
 ```
 
-请你保留好修改后的`声纹接口地址`，下一步要用到。
+Vui lòng lưu lại `địa chỉ API vân giọng` đã chỉnh sửa để dùng cho bước tiếp theo.
 
-# 2、全模块部署时，怎么配置声纹识别
+# 2. Cách cấu hình nhận diện vân giọng khi triển khai đầy đủ mô-đun
 
-## 第一步 配置接口
-首先，你要开启声纹识别功能。在智控台，点击顶部`参数字典`，在下拉菜单中，点击`系统功能配置`页面。在页面上勾选`声纹识别`，点击`保存配置`。即可在新建智能体的卡片上看到`声纹识别`按钮。
+## Bước 1: Cấu hình API
+Trước tiên, bạn cần bật tính năng nhận diện vân giọng. Trong Bảng điều khiển thông minh, nhấn vào `Từ điển tham số` ở thanh trên cùng, trong menu thả xuống chọn trang `Cấu hình chức năng hệ thống`. Trên trang này, tích chọn `Nhận diện vân giọng`, rồi nhấn `Lưu cấu hình`. Khi đó bạn sẽ thấy nút `Nhận diện vân giọng` trên thẻ tạo mới tác tử (agent).
 
-如果你是全模块部署，使用管理员账号，登录智控台，点击顶部`参数字典`，选择`参数管理`功能。
+Nếu bạn triển khai đầy đủ mô-đun, hãy đăng nhập Bảng điều khiển thông minh bằng tài khoản quản trị viên, nhấn `Từ điển tham số` ở phía trên, chọn chức năng `Quản lý tham số`.
 
-然后搜索参数`server.voice_print`，此时，它的值应该是`null`值。
-点击修改按钮，把上一步得来的`声纹接口地址`粘贴到`参数值`里。然后保存。
+Sau đó tìm kiếm tham số `server.voice_print`, lúc này giá trị của nó sẽ là `null`.
+Nhấn nút chỉnh sửa, dán `địa chỉ API vân giọng` thu được ở bước trước vào ô `Giá trị tham số`, rồi lưu lại.
 
-如果能保存成功，说明一切顺利，你可以去智能体查看效果了。如果不成功，说明智控台无法访问声纹识别，很大概率是网络防火墙，或者没有填写正确的局域网ip。
+Nếu lưu thành công, nghĩa là mọi thứ đều ổn và bạn có thể vào phần tác tử để kiểm tra hiệu quả. Nếu không thành công, nghĩa là Bảng điều khiển thông minh không thể truy cập dịch vụ nhận diện vân giọng, rất có thể do tường lửa mạng hoặc bạn chưa điền đúng IP mạng LAN.
 
-## 第二步 设置智能体记忆模式
+## Bước 2: Thiết lập chế độ ghi nhớ cho tác tử
 
-进入你的智能体的角色配置里，将记忆设置成`本地短期记忆`，一定要开启`上报文字+语音`。
+Vào phần cấu hình vai trò của tác tử, đặt chế độ ghi nhớ thành `Trí nhớ ngắn hạn cục bộ`, và bắt buộc phải bật `Báo cáo văn bản + giọng nói`.
 
-## 第三步 和你的智能体聊天
+## Bước 3: Trò chuyện với tác tử của bạn
 
-将你的设备通电，然后和他用正常的语速和音调聊天。
+Cấp nguồn cho thiết bị của bạn, sau đó trò chuyện với thiết bị bằng tốc độ nói và tông giọng bình thường.
 
-## 第四步 设置声纹
+## Bước 4: Thiết lập vân giọng
 
-在智控台，`智能体管理`页面，在智能体的面板里，有一个`声纹识别`按钮，点击它。在底部有一个`新增按钮`。就可以对某个人说的话进行声纹注册。
-在弹出的框里，`描述`这个属性建议填写上，可以是这个人的职业、性格、爱好。方便智能体对说话人进行分析和了解。
+Trong Bảng điều khiển thông minh, mở trang `Quản lý tác tử`, trên bảng điều khiển của tác tử có một nút `Nhận diện vân giọng`, hãy nhấn vào đó. Ở phía dưới có nút `Thêm mới`. Tại đây bạn có thể đăng ký vân giọng cho đoạn thoại của một người nào đó.
+Trong hộp thoại bật lên, bạn nên điền thuộc tính `Mô tả`, có thể là nghề nghiệp, tính cách, sở thích của người này, giúp tác tử phân tích và hiểu rõ hơn về người nói.
 
-## 第三步 和你的智能体聊天
+## Bước 3: Trò chuyện với tác tử của bạn
 
-将你的设备通电，问它，你知道我是谁吗？如果他能回答得出，说明声纹识别功能正常。
+Cấp nguồn cho thiết bị của bạn và hỏi nó: "Bạn có biết tôi là ai không?". Nếu thiết bị trả lời được, nghĩa là tính năng nhận diện vân giọng hoạt động bình thường.
 
-# 3、最简化部署时，怎么配置声纹识别
+# 3. Cách cấu hình nhận diện vân giọng khi triển khai tối giản
 
-## 第一步 配置接口
-打开 `xiaozhi-server/data/.config.yaml` 文件（如果没有需要创建），然后添加/修改以下内容：
+## Bước 1: Cấu hình API
+Mở tệp `xiaozhi-server/data/.config.yaml` (nếu chưa có thì cần tạo mới), sau đó thêm/sửa nội dung sau:
 
 ```
-# 声纹识别配置
+# Cấu hình nhận diện vân giọng
 voiceprint:
-  # 声纹接口地址
-  url: 你的声纹接口地址
-  # 说话人配置：speaker_id,名称,描述
+  # Địa chỉ API vân giọng
+  url: Địa chỉ API vân giọng của bạn
+  # Cấu hình người nói: speaker_id,tên,mô tả
   speakers:
-    - "test1,张三,张三是一个程序员"
-    - "test2,李四,李四是一个产品经理"
-    - "test3,王五,王五是一个设计师"
+    - "test1,Trương Tam,Trương Tam là một lập trình viên"
+    - "test2,Lý Tứ,Lý Tứ là một quản lý sản phẩm"
+    - "test3,Vương Ngũ,Vương Ngũ là một nhà thiết kế"
 ```
 
-把上一步得来的 `声纹接口地址` 粘贴到 `url` 里。然后保存。
+Dán `địa chỉ API vân giọng` thu được từ bước trước vào mục `url`, sau đó lưu lại.
 
-`speakers` 参数依据需求添加。这里需要注意这个 `speaker_id` 参数，后面注册声纹会用到。
+Tham số `speakers` có thể thêm tùy theo nhu cầu. Cần lưu ý tham số `speaker_id` này vì sẽ dùng đến khi đăng ký vân giọng ở bước sau.
 
-## 第二步 注册声纹
-如果你已经启动了声纹服务，本地浏览器里访问 `http://localhost:8005/voiceprint/docs` 即可查看 API 文档，这里只说明注册声纹的 API 如何使用。
+## Bước 2: Đăng ký vân giọng
+Nếu bạn đã khởi chạy dịch vụ vân giọng, có thể truy cập `http://localhost:8005/voiceprint/docs` trên trình duyệt cục bộ để xem tài liệu API; ở đây chỉ hướng dẫn cách sử dụng API đăng ký vân giọng.
 
-注册声纹的 API 地址为 `http://localhost:8005/voiceprint/register`，请求方式为 POST。
+Địa chỉ API đăng ký vân giọng là `http://localhost:8005/voiceprint/register`, phương thức yêu cầu là POST.
 
-请求头需要包含 Bearer Token 认证，token 为 `声纹接口地址` 中 `?key=` 后的部分，比如如果我的声纹注册地址为 `http://127.0.0.1:8005/voiceprint/health?key=abcd`，那么我的 token 就是`abcd`。
+Header của yêu cầu cần bao gồm xác thực Bearer Token, trong đó token là phần đứng sau `?key=` trong `địa chỉ API vân giọng`. Ví dụ, nếu địa chỉ API vân giọng của tôi là `http://127.0.0.1:8005/voiceprint/health?key=abcd`, thì token của tôi chính là `abcd`.
 
-请求体包含说话人 ID（speaker_id），和 WAV 音频文件（file），请求示例如下：
+Phần thân yêu cầu (request body) bao gồm ID người nói (`speaker_id`) và tệp âm thanh WAV (`file`). Ví dụ về yêu cầu như sau:
 
 ```
 curl -X POST \
@@ -228,8 +227,8 @@ curl -X POST \
   http://localhost:8005/voiceprint/register
 ```
 
- 这里的 `file` 是要注册的说话人说话的音频文件， `speaker_id` 需要和第一步配置接口的 `speaker_id` 保持一致。比如说我需要注册张三的声纹，在 `.config.yaml` 中填的张三的 `speaker_id` 为 `test1`，那么我注册张三声纹的时候，请求体里填的 `speaker_id` 就是 `test1`， `file` 填的就是张三说一段话的音频文件。
+Trong đó, `file` là tệp âm thanh ghi lại giọng nói của người cần đăng ký, còn `speaker_id` phải khớp với `speaker_id` đã cấu hình ở Bước 1. Ví dụ, nếu tôi muốn đăng ký vân giọng cho Trương Tam và trong `.config.yaml` tôi đã điền `speaker_id` của Trương Tam là `test1`, thì khi đăng ký vân giọng cho Trương Tam, `speaker_id` trong phần thân yêu cầu sẽ là `test1`, và `file` sẽ là tệp âm thanh Trương Tam nói một đoạn thoại.
 
- ## 第三步 启动服务
+## Bước 3: Khởi động dịch vụ
 
-启动小智服务器和声纹服务，即可正常使用。
+Khởi động máy chủ xiaozhi và dịch vụ vân giọng là có thể sử dụng bình thường.

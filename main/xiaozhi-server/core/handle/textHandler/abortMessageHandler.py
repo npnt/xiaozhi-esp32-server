@@ -6,7 +6,7 @@ from core.handle.textMessageType import TextMessageType
 
 
 class AbortTextMessageHandler(TextMessageHandler):
-    """Abort消息处理器"""
+    """Trình xử lý tin nhắn Abort"""
 
     @property
     def message_type(self) -> TextMessageType:

@@ -16,20 +16,20 @@ GET_WEATHER_FUNCTION_DESC = {
     "function": {
         "name": "get_weather",
         "description": (
-            "获取某个地点的天气，用户应提供一个位置，比如用户说杭州天气，参数为：杭州。"
-            "如果用户说的是省份，默认用省会城市。如果用户说的不是省份或城市而是一个地名，默认用该地所在省份的省会城市。"
-            "重要：本地未来7天天气已在上下文中提供，用户未指明其他城市时绝对不要调用此工具。"
+            "Lấy thông tin thời tiết tại một địa điểm, người dùng cần cung cấp vị trí, ví dụ khi người dùng nói thời tiết Hàng Châu, tham số là: Hàng Châu."
+            "Nếu người dùng nói tên tỉnh, mặc định dùng thành phố thủ phủ của tỉnh đó. Nếu người dùng nói một địa danh không phải tỉnh hay thành phố, mặc định dùng thành phố thủ phủ của tỉnh chứa địa danh đó."
+            "Quan trọng: Thời tiết 7 ngày tới tại địa phương đã được cung cấp sẵn trong ngữ cảnh, tuyệt đối không gọi công cụ này khi người dùng chưa chỉ rõ thành phố khác."
         ),
         "parameters": {
             "type": "object",
             "properties": {
                 "location": {
                     "type": "string",
-                    "description": "地点名，例如杭州。可选参数，如果不提供则不传",
+                    "description": "Tên địa điểm, ví dụ Hàng Châu. Tham số tùy chọn, nếu không cung cấp thì không truyền",
                 },
                 "lang": {
                     "type": "string",
-                    "description": "返回用户使用的语言code，例如zh_CN/zh_HK/en_US/ja_JP等，默认zh_CN",
+                    "description": "Mã ngôn ngữ trả về cho người dùng, ví dụ zh_CN/zh_HK/en_US/ja_JP, v.v., mặc định zh_CN",
                 },
             },
             "required": ["lang"],
@@ -44,70 +44,70 @@ HEADERS = {
     )
 }
 
-# 天气代码 https://dev.qweather.com/docs/resource/icons/#weather-icons
+# Mã thời tiết https://dev.qweather.com/docs/resource/icons/#weather-icons
 WEATHER_CODE_MAP = {
-    "100": "晴",
-    "101": "多云",
-    "102": "少云",
-    "103": "晴间多云",
-    "104": "阴",
-    "150": "晴",
-    "151": "多云",
-    "152": "少云",
-    "153": "晴间多云",
-    "300": "阵雨",
-    "301": "强阵雨",
-    "302": "雷阵雨",
-    "303": "强雷阵雨",
-    "304": "雷阵雨伴有冰雹",
-    "305": "小雨",
-    "306": "中雨",
-    "307": "大雨",
-    "308": "极端降雨",
-    "309": "毛毛雨/细雨",
-    "310": "暴雨",
-    "311": "大暴雨",
-    "312": "特大暴雨",
-    "313": "冻雨",
-    "314": "小到中雨",
-    "315": "中到大雨",
-    "316": "大到暴雨",
-    "317": "暴雨到大暴雨",
-    "318": "大暴雨到特大暴雨",
-    "350": "阵雨",
-    "351": "强阵雨",
-    "399": "雨",
-    "400": "小雪",
-    "401": "中雪",
-    "402": "大雪",
-    "403": "暴雪",
-    "404": "雨夹雪",
-    "405": "雨雪天气",
-    "406": "阵雨夹雪",
-    "407": "阵雪",
-    "408": "小到中雪",
-    "409": "中到大雪",
-    "410": "大到暴雪",
-    "456": "阵雨夹雪",
-    "457": "阵雪",
-    "499": "雪",
-    "500": "薄雾",
-    "501": "雾",
-    "502": "霾",
-    "503": "扬沙",
-    "504": "浮尘",
-    "507": "沙尘暴",
-    "508": "强沙尘暴",
-    "509": "浓雾",
-    "510": "强浓雾",
-    "511": "中度霾",
-    "512": "重度霾",
-    "513": "严重霾",
-    "514": "大雾",
-    "515": "特强浓雾",
-    "900": "热",
-    "901": "冷",
-    "999": "未知",
+    "100": "Trời quang",
+    "101": "Nhiều mây",
+    "102": "Ít mây",
+    "103": "Nắng xen mây",
+    "104": "Âm u",
+    "150": "Trời quang",
+    "151": "Nhiều mây",
+    "152": "Ít mây",
+    "153": "Nắng xen mây",
+    "300": "Mưa rào",
+    "301": "Mưa rào lớn",
+    "302": "Mưa dông",
+    "303": "Mưa dông lớn",
+    "304": "Mưa dông kèm mưa đá",
+    "305": "Mưa nhỏ",
+    "306": "Mưa vừa",
+    "307": "Mưa to",
+    "308": "Mưa cực lớn",
+    "309": "Mưa phùn/mưa nhỏ",
+    "310": "Mưa bão",
+    "311": "Mưa bão lớn",
+    "312": "Mưa bão đặc biệt lớn",
+    "313": "Mưa đông",
+    "314": "Mưa nhỏ đến vừa",
+    "315": "Mưa vừa đến to",
+    "316": "Mưa to đến mưa bão",
+    "317": "Mưa bão đến mưa bão lớn",
+    "318": "Mưa bão lớn đến đặc biệt lớn",
+    "350": "Mưa rào",
+    "351": "Mưa rào lớn",
+    "399": "Mưa",
+    "400": "Tuyết nhỏ",
+    "401": "Tuyết vừa",
+    "402": "Tuyết lớn",
+    "403": "Bão tuyết",
+    "404": "Mưa tuyết lẫn lộn",
+    "405": "Thời tiết mưa tuyết",
+    "406": "Mưa rào tuyết lẫn lộn",
+    "407": "Tuyết rào",
+    "408": "Tuyết nhỏ đến vừa",
+    "409": "Tuyết vừa đến lớn",
+    "410": "Tuyết lớn đến bão tuyết",
+    "456": "Mưa rào tuyết lẫn lộn",
+    "457": "Tuyết rào",
+    "499": "Tuyết",
+    "500": "Sương mù nhẹ",
+    "501": "Sương mù",
+    "502": "Khói mù",
+    "503": "Bụi bay",
+    "504": "Bụi lơ lửng",
+    "507": "Bão cát",
+    "508": "Bão cát mạnh",
+    "509": "Sương mù dày",
+    "510": "Sương mù rất dày",
+    "511": "Khói mù vừa",
+    "512": "Khói mù nặng",
+    "513": "Khói mù nghiêm trọng",
+    "514": "Sương mù lớn",
+    "515": "Sương mù đặc biệt dày",
+    "900": "Nóng",
+    "901": "Lạnh",
+    "999": "Không xác định",
 }
 
 
@@ -118,7 +118,7 @@ async def fetch_city_info(location, api_key, api_host):
     data = response.json()
     if data.get("error") is not None:
         logger.bind(tag=TAG).error(
-            f"获取天气失败，原因：{data.get('error', {}).get('detail')}"
+            f"Lấy thông tin thời tiết thất bại, nguyên nhân: {data.get('error', {}).get('detail')}"
         )
         return None
     return data.get("location", [])[0] if data.get("location") else None
@@ -135,7 +135,7 @@ def parse_weather_info(soup):
 
     current_abstract = soup.select_one(".c-city-weather-current .current-abstract")
     current_abstract = (
-        current_abstract.get_text(strip=True) if current_abstract else "未知"
+        current_abstract.get_text(strip=True) if current_abstract else "Không xác định"
     )
 
     current_basic = {}
@@ -148,12 +148,12 @@ def parse_weather_info(soup):
             current_basic[key] = value
 
     temps_list = []
-    for row in soup.select(".city-forecast-tabs__row")[:7]:  # 取前7天的数据
+    for row in soup.select(".city-forecast-tabs__row")[:7]:  # Lấy dữ liệu 7 ngày đầu tiên
         date = row.select_one(".date-bg .date").get_text(strip=True)
         weather_code = (
             row.select_one(".date-bg .icon")["src"].split("/")[-1].split(".")[0]
         )
-        weather = WEATHER_CODE_MAP.get(weather_code, "未知")
+        weather = WEATHER_CODE_MAP.get(weather_code, "Không xác định")
         temps = [span.get_text(strip=True) for span in row.select(".tmp-cont .temp")]
         high_temp, low_temp = (temps[0], temps[-1]) if len(temps) >= 2 else (None, None)
         temps_list.append((date, weather, high_temp, low_temp))
@@ -171,16 +171,16 @@ async def get_weather(conn: "ConnectionHandler", location: str = None, lang: str
     default_location = weather_config.get("default_location", "广州")
     client_ip = conn.client_ip
 
-    # 优先使用用户提供的location参数
+    # Ưu tiên sử dụng tham số location do người dùng cung cấp
     if not location:
-        # 通过客户端IP解析城市
+        # Phân giải thành phố qua IP của client
         if client_ip:
-            # 先从缓存获取IP对应的城市信息
+            # Lấy thông tin thành phố tương ứng với IP từ cache trước
             cached_ip_info = cache_manager.get(CacheType.IP_INFO, client_ip)
             if cached_ip_info:
                 location = cached_ip_info.get("city")
             else:
-                # 缓存未命中，调用API获取
+                # Không trúng cache, gọi API để lấy
                 ip_info = get_ip_info(client_ip, logger)
                 if ip_info:
                     cache_manager.set(CacheType.IP_INFO, client_ip, ip_info)
@@ -189,43 +189,43 @@ async def get_weather(conn: "ConnectionHandler", location: str = None, lang: str
             if not location:
                 location = default_location
         else:
-            # 若无IP，使用默认位置
+            # Nếu không có IP, sử dụng vị trí mặc định
             location = default_location
-    # 尝试从缓存获取完整天气报告
+    # Thử lấy báo cáo thời tiết đầy đủ từ cache
     weather_cache_key = f"full_weather_{location}_{lang}"
     cached_weather_report = cache_manager.get(CacheType.WEATHER, weather_cache_key)
     if cached_weather_report:
         return ActionResponse(Action.REQLLM, cached_weather_report, None)
 
-    # 缓存未命中，获取实时天气数据
+    # Không trúng cache, lấy dữ liệu thời tiết thời gian thực
     city_info = await fetch_city_info(location, api_key, api_host)
     if not city_info:
         return ActionResponse(
-            Action.REQLLM, f"未找到相关的城市: {location}，请确认地点是否正确", None
+            Action.REQLLM, f"Không tìm thấy thành phố liên quan: {location}, vui lòng xác nhận lại địa điểm có đúng không", None
         )
     soup = await fetch_weather_page(city_info["fxLink"])
     if not soup:
-        return ActionResponse(Action.REQLLM, None, "请求失败")
+        return ActionResponse(Action.REQLLM, None, "Yêu cầu thất bại")
     city_name, current_abstract, current_basic, temps_list = parse_weather_info(soup)
 
-    weather_report = f"您查询的位置是：{city_name}\n\n当前天气: {current_abstract}\n"
+    weather_report = f"Vị trí bạn tra cứu là: {city_name}\n\nThời tiết hiện tại: {current_abstract}\n"
 
-    # 添加有效的当前天气参数
+    # Thêm các thông số thời tiết hiện tại hợp lệ
     if current_basic:
-        weather_report += "详细参数：\n"
+        weather_report += "Thông số chi tiết:\n"
         for key, value in current_basic.items():
-            if value != "0":  # 过滤无效值
+            if value != "0":  # Lọc giá trị không hợp lệ
                 weather_report += f"  · {key}: {value}\n"
 
-    # 添加7天预报
-    weather_report += "\n未来7天预报：\n"
+    # Thêm dự báo 7 ngày
+    weather_report += "\nDự báo 7 ngày tới:\n"
     for date, weather, high, low in temps_list:
-        weather_report += f"{date}: {weather}，气温 {low}~{high}\n"
+        weather_report += f"{date}: {weather}, nhiệt độ {low}~{high}\n"
 
-    # 提示语
-    weather_report += "\n（如需某一天的具体天气，请告诉我日期）"
+    # Câu gợi ý
+    weather_report += "\n(Nếu cần biết thời tiết cụ thể của một ngày nào đó, vui lòng cho tôi biết ngày)"
 
-    # 缓存完整的天气报告
+    # Lưu báo cáo thời tiết đầy đủ vào cache
     cache_manager.set(CacheType.WEATHER, weather_cache_key, weather_report)
 
     return ActionResponse(Action.REQLLM, weather_report, None)

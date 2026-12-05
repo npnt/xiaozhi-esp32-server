@@ -1,5 +1,5 @@
 """
-不使用记忆，可以选择此模块
+Có thể chọn mô-đun này nếu không sử dụng ký ức
 """
 
 from ..base import MemoryProviderBase, logger

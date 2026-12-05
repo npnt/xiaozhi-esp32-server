@@ -4,8 +4,8 @@ import pytest
 from core.providers.tts.base import TTSProviderBase
 
 
-# 最小 stub：仅需满足抽象方法实例化要求；object.__new__ 会绕过
-# abstractmethod 检查，若基类新增抽象方法这里不会自动报错，属预期（测试不调用）
+# Stub tối thiểu: chỉ cần đáp ứng yêu cầu khởi tạo phương thức trừu tượng; object.__new__ sẽ bỏ qua
+# kiểm tra abstractmethod, nếu lớp cơ sở thêm phương thức trừu tượng mới thì ở đây sẽ không tự động báo lỗi, đúng như dự kiến (test không gọi)
 class _TTS(TTSProviderBase):
     async def text_to_speak(self, text, output_file):
         return None
@@ -58,36 +58,36 @@ def test_text_without_quotes_is_split_as_before(step):
 
 @pytest.mark.parametrize("step", [1, 4])
 def test_ascii_quote_at_stream_end_stays_whole(step):
-    # 旧逻辑在 ！ 处切开，把孤立的 " 留给下一段首；现在等待引号闭合，整句一次输出
+    # Logic cũ cắt tại dấu ！, để lại dấu " lẻ loi ở đầu đoạn tiếp theo; nay đợi đóng ngoặc kép, xuất cả câu một lần
     assert _segments('She said, "Hi!"', step) == ['She said, "Hi!"']
 
 
-_LQ, _RQ = "\u00ab", "\u00bb"        # « » 法/俄语书名号式引号
-_GOPEN, _GCLOSE = "\u201e", "\u201c"  # „ “ 德语低引号
+_LQ, _RQ = "\u00ab", "\u00bb"        # « » Dấu ngoặc kép kiểu Pháp/Nga
+_GOPEN, _GCLOSE = "\u201e", "\u201c"  # „ “ Dấu ngoặc kép thấp tiếng Đức
 
 
 @pytest.mark.parametrize("step", [1, 4])
 def test_guillemets_are_not_split(step):
-    # ！ 位于 «» 内，须等右书名号闭合后在句尾标点处切分
+    # Dấu ！ nằm trong «», phải đợi đóng ngoặc kép phải rồi mới tách tại dấu câu cuối câu
     text = "Il a dit " + _LQ + "Bonjour ! " + _RQ + " puis est parti."
     assert _segments(text, step) == [text]
 
 
 @pytest.mark.parametrize("step", [1, 4])
 def test_german_low9_quotes_stay_whole(step):
-    # „…“ 的闭合符 “ 是中文引号的开引号：“ 总被 (“”, ””) 对计为 opener，
-    # 故 „…“ 闭合后依然判不平衡，无论后续有无句末标点（实测），
-    # 德语只能整句 stop flush —— 这是字符冲突下的保守预期，非缺陷
+    # Ký tự đóng “ của „…“ trùng với dấu mở ngoặc kép tiếng Trung: “ luôn bị cặp (“”, ””) tính là opener,
+    # nên sau khi „…“ đóng lại vẫn bị coi là mất cân bằng, bất kể phía sau có dấu kết câu hay không (đã kiểm chứng thực tế),
+    # tiếng Đức chỉ có thể flush cả câu khi stop — đây là kỳ vọng an toàn khi xung đột ký tự, không phải lỗi
     text = "Er sagte " + _GOPEN + "Hallo!" + _GCLOSE + " und ging."
     assert _segments(text, step) == [text]
-    # 闭合 + 中文句号同样整句 flush：正路径因 “ 双重语义不可达
+    # Đóng ngoặc + dấu chấm tiếng Trung cũng flush cả câu: nhánh chính không thể chạm tới do ngữ nghĩa kép của dấu “
     text2 = "Er sagte " + _GOPEN + "Hallo!" + _GCLOSE + "。Dann geht er。"
     assert _segments(text2, step) == [text2]
 
 
 @pytest.mark.parametrize("step", [1, 4])
 def test_unterminated_quote_flushes_on_stop(step):
-    # 单个引号符号（未闭合）不卡死：流式期间等待，stop 时整段 flush
+    # Dấu ngoặc kép đơn lẻ (chưa đóng) không bị kẹt: đợi trong quá trình stream, flush cả đoạn khi stop
     assert _segments('"Hi', step) == ['"Hi']
     assert _segments("「わぁ", step) == ["「わぁ"]
 
@@ -97,8 +97,8 @@ _LB, _RB = "\u3010", "\u3011"  # 【】
 
 @pytest.mark.parametrize("step", [1, 4])
 def test_brackets_with_punct_inside_are_not_split(step):
-    # ！位于【】内不得切开（切开时第一段只到“他说【重要”），
-    # 应等右括号闭合后在句尾标点切分
+    # Dấu ！ nằm trong 【】 không được cắt (nếu cắt thì đoạn đầu chỉ tới "他说【重要"),
+    # phải đợi đóng ngoặc vuông phải rồi mới tách tại dấu câu cuối câu
     assert _segments("他说" + _LB + "重要！步骤" + _RB + "。然后走了。", step) == [
         "他说" + _LB + "重要！步骤",
         "然后走了",
@@ -106,13 +106,13 @@ def test_brackets_with_punct_inside_are_not_split(step):
 
 
 def test_nested_mixed_quotes_stay_whole():
-    # 嵌套引号逐对独立计数，互不干扰
+    # Ngoặc kép lồng nhau đếm độc lập theo từng cặp, không ảnh hưởng lẫn nhau
     assert _segments("“他说『好』了。”然后离开。", 1) == ["他说『好』了。”然后离开"]
 
 
 def test_apostrophes_do_not_block_splitting():
-    # 单引号有撇号歧义（don't），不得纳入平衡检查导致整句延迟
-    # 注：flush 段（stop 时剩余文本）原样输出，不做 strip
+    # Dấu nháy đơn có sự nhập nhằng với dấu lược (don't), không được đưa vào kiểm tra cân bằng gây trễ cả câu
+    # Lưu ý: đoạn flush (văn bản còn lại khi stop) được xuất nguyên trạng, không thực hiện strip
     assert _segments("don't! It's fine.", 1) == ["don't", " It's fine."]
 
 

@@ -1,43 +1,43 @@
-# PowerMem 记忆组件集成指南
+# Hướng dẫn tích hợp thành phần bộ nhớ PowerMem
 
-## 简介
+## Giới thiệu
 
-[PowerMem](https://www.powermem.ai/) 是由 OceanBase 开源的 Agent 记忆组件，通过本地 LLM 进行记忆总结和智能检索，为 AI 代理提供高效的记忆管理功能。
+[PowerMem](https://www.powermem.ai/) là thành phần bộ nhớ cho Agent được OceanBase phát hành mã nguồn mở, thực hiện tóm tắt ký ức và truy xuất thông minh thông qua LLM cục bộ, cung cấp khả năng quản lý bộ nhớ hiệu quả cao cho các tác nhân AI (AI Agent).
 
-费用说明：PowerMem 本身开源免费，实际费用取决于您选择的 LLM 和数据库：
-- 使用 SQLite + 免费 LLM（如智谱 glm-4-flash）= **完全免费**
-- 使用云端 LLM 或云端数据库 = 按对应服务收费
+Thông tin chi phí: Bản thân PowerMem là mã nguồn mở miễn phí, chi phí thực tế phụ thuộc vào LLM và cơ sở dữ liệu bạn lựa chọn:
+- Sử dụng SQLite + LLM miễn phí (như Zhipu `glm-4-flash`) = **Hoàn toàn miễn phí**
+- Sử dụng LLM đám mây hoặc cơ sở dữ liệu đám mây = Tính phí theo dịch vụ tương ứng
 
-> 💡 **最佳性能提示**：PowerMem 配合 OceanBase 使用可实现最大性能释放，SQLite 仅建议在资源不足的情况下使用。
+> 💡 **Mẹo tối ưu hiệu năng**: PowerMem kết hợp với OceanBase sẽ khai thác tối đa hiệu năng; SQLite chỉ được khuyến nghị sử dụng trong trường hợp tài nguyên hạn chế.
 
 - **GitHub**: https://github.com/oceanbase/powermem
-- **官网**: https://www.powermem.ai/
-- **使用示例**: https://github.com/oceanbase/powermem/tree/main/examples
+- **Trang chủ chính thức**: https://www.powermem.ai/
+- **Ví dụ sử dụng**: https://github.com/oceanbase/powermem/tree/main/examples
 
-## 功能特性
+## Tính năng nổi bật
 
-- **本地总结**：通过 LLM 在本地进行记忆总结和提取
-- **用户画像**：通过 `UserMemory` 自动提取用户信息（姓名、职业、兴趣等），持续更新用户画像
-- **智能遗忘**：基于艾宾浩斯遗忘曲线，自动"遗忘"过时噪声信息
-- **多种存储后端**：支持 OceanBase（推荐，最佳性能）、SeekDB（推荐，AI应用存储一体）、PostgreSQL、SQLite（轻量备选）
-- **多种 LLM 支持**：通义千问、智谱（glm-4-flash 免费）、OpenAI 等
-- **智能检索**：基于向量搜索的语义检索能力
-- **私有部署**：完全支持本地私有化部署
-- **异步操作**：高效的异步记忆管理
+- **Tóm tắt cục bộ**: Thực hiện tóm tắt và trích xuất ký ức tại máy cục bộ thông qua LLM
+- **Hồ sơ người dùng**: Tự động trích xuất thông tin người dùng (tên, nghề nghiệp, sở thích, v.v.) thông qua `UserMemory`, liên tục cập nhật hồ sơ người dùng
+- **Quên thông minh**: Dựa trên đường cong quên Ebbinghaus, tự động "quên" các thông tin nhiễu đã lỗi thời
+- **Đa dạng backend lưu trữ**: Hỗ trợ OceanBase (khuyến nghị, hiệu năng tốt nhất), SeekDB (khuyến nghị, lưu trữ hợp nhất cho ứng dụng AI), PostgreSQL, SQLite (nhẹ, phương án dự phòng)
+- **Hỗ trợ nhiều LLM**: Qwen (Tongyi Qianwen), Zhipu (`glm-4-flash` miễn phí), OpenAI, v.v.
+- **Truy xuất thông minh**: Khả năng truy xuất ngữ nghĩa dựa trên tìm kiếm vector
+- **Triển khai riêng tư**: Hỗ trợ hoàn toàn việc triển khai riêng tư (private deployment) tại chỗ
+- **Thao tác bất đồng bộ**: Quản lý bộ nhớ bất đồng bộ hiệu suất cao
 
-## 安装
+## Cài đặt
 
-PowerMem 已添加到项目依赖中，如果需要手动安装：
+PowerMem đã được thêm vào danh sách phụ thuộc của dự án. Nếu cần cài đặt thủ công:
 
 ```bash
 pip install powermem
 ```
 
-## 配置说明
+## Hướng dẫn cấu hình
 
-### 基础配置
+### Cấu hình cơ bản
 
-在 `config.yaml` 中配置 PowerMem：
+Cấu hình PowerMem trong `config.yaml`:
 
 ```yaml
 selected_module:
@@ -46,76 +46,76 @@ selected_module:
 Memory:
   powermem:
     type: powermem
-    # 是否启用用户画像功能
-    # 用户画像支持: oceanbase、seekdb、sqlite (powermem 0.3.0+)
+    # Có bật tính năng hồ sơ người dùng hay không
+    # Hỗ trợ hồ sơ người dùng: oceanbase, seekdb, sqlite (powermem 0.3.0+)
     enable_user_profile: true
     
-    # ========== LLM 配置 ==========
+    # ========== Cấu hình LLM ==========
     llm:
-      provider: openai  # 可选: qwen, openai, zhipu 等
+      provider: openai  # Tùy chọn: qwen, openai, zhipu, v.v.
       config:
-        api_key: 你的LLM API密钥
+        api_key: API key LLM của bạn
         model: qwen-plus
-        # openai_base_url: https://api.openai.com/v1  # 可选，自定义服务地址
+        # openai_base_url: https://api.openai.com/v1  # Tùy chọn, địa chỉ dịch vụ tùy chỉnh
     
-    # ========== Embedding 配置 ==========
+    # ========== Cấu hình Embedding ==========
     embedder:
-      provider: openai  # 可选: qwen, openai 等
+      provider: openai  # Tùy chọn: qwen, openai, v.v.
       config:
-        api_key: 你的嵌入模型API密钥
+        api_key: API key mô hình embedding của bạn
         model: text-embedding-v4
         openai_base_url: https://dashscope.aliyuncs.com/compatible-mode/v1
-        # embedding_dims: 1024  # 向量维度，非1536时需配置
+        # embedding_dims: 1024  # Số chiều vector, cần cấu hình nếu khác 1536
     
-    # ========== Database 配置 ==========
+    # ========== Cấu hình Database ==========
     vector_store:
-      provider: sqlite  # 可选: oceanbase(推荐), seekdb(推荐), postgres, sqlite(轻量)
-      config: {}  # SQLite 无需额外配置
+      provider: sqlite  # Tùy chọn: oceanbase (khuyến nghị), seekdb (khuyến nghị), postgres, sqlite (nhẹ)
+      config: {}  # SQLite không cần cấu hình thêm
 ```
 
-### 配置参数详解
+### Chi tiết tham số cấu hình
 
-#### LLM 配置
+#### Cấu hình LLM
 
-| 参数 | 说明 | 可选值 |
+| Tham số | Mô tả | Giá trị tùy chọn |
 |------|------|--------|
-| `llm.provider` | LLM 提供商 | `qwen`, `openai`, `zhipu` 等 |
-| `llm.config.api_key` | API 密钥 | - |
-| `llm.config.model` | 模型名称 | 根据提供商选择 |
-| `llm.config.openai_base_url` | 自定义服务地址（可选） | - |
+| `llm.provider` | Nhà cung cấp LLM | `qwen`, `openai`, `zhipu`, v.v. |
+| `llm.config.api_key` | Khóa API | - |
+| `llm.config.model` | Tên mô hình | Chọn theo nhà cung cấp |
+| `llm.config.openai_base_url` | Địa chỉ dịch vụ tùy chỉnh (tùy chọn) | - |
 
-#### Embedding 配置
+#### Cấu hình Embedding
 
-| 参数 | 说明 | 可选值 |
+| Tham số | Mô tả | Giá trị tùy chọn |
 |------|------|--------|
-| `embedder.provider` | 嵌入模型提供商 | `qwen`, `openai` 等 |
-| `embedder.config.api_key` | API 密钥 | - |
-| `embedder.config.model` | 模型名称 | 根据提供商选择 |
-| `embedder.config.openai_base_url` | 自定义服务地址（可选） | - |
+| `embedder.provider` | Nhà cung cấp mô hình embedding | `qwen`, `openai`, v.v. |
+| `embedder.config.api_key` | Khóa API | - |
+| `embedder.config.model` | Tên mô hình | Chọn theo nhà cung cấp |
+| `embedder.config.openai_base_url` | Địa chỉ dịch vụ tùy chỉnh (tùy chọn) | - |
 
-#### Database 配置
+#### Cấu hình Database
 
-| 参数 | 说明 | 可选值 |
+| Tham số | Mô tả | Giá trị tùy chọn |
 |------|------|--------|
-| `vector_store.provider` | 存储后端类型 | `oceanbase`(推荐), `seekdb`(推荐), `postgres`, `sqlite`(轻量) |
-| `vector_store.config` | 数据库连接配置 | 根据 provider 设置 |
+| `vector_store.provider` | Loại backend lưu trữ | `oceanbase` (khuyến nghị), `seekdb` (khuyến nghị), `postgres`, `sqlite` (nhẹ) |
+| `vector_store.config` | Cấu hình kết nối cơ sở dữ liệu | Thiết lập theo `provider` |
 
-### 记忆模式说明
+### Giải thích chế độ bộ nhớ
 
-PowerMem 支持两种记忆模式：
+PowerMem hỗ trợ hai chế độ bộ nhớ:
 
-| 模式 | 配置 | 功能 | 存储要求 |
+| Chế độ | Cấu hình | Tính năng | Yêu cầu lưu trữ |
 |------|------|------|----------|
-| **普通记忆** | `enable_user_profile: false` | 对话记忆存储与检索 | 支持所有数据库 |
-| **用户画像** | `enable_user_profile: true` | 记忆 + 自动提取用户画像 | oceanbase、seekdb、sqlite |
+| **Bộ nhớ thông thường** | `enable_user_profile: false` | Lưu trữ và truy xuất ký ức hội thoại | Hỗ trợ tất cả cơ sở dữ liệu |
+| **Hồ sơ người dùng** | `enable_user_profile: true` | Bộ nhớ + Tự động trích xuất hồ sơ người dùng | oceanbase, seekdb, sqlite |
 
-> 📌 **版本说明**：PowerMem 0.3.0+ 版本，用户画像功能支持 OceanBase、SeekDB、SQLite 三种存储后端。
+> 📌 **Lưu ý phiên bản**: Từ phiên bản PowerMem 0.3.0+, tính năng hồ sơ người dùng hỗ trợ ba backend lưu trữ là OceanBase, SeekDB và SQLite.
 
-### 使用通义千问（推荐）
+### Sử dụng Qwen / Tongyi Qianwen (Khuyến nghị)
 
-1. 访问 [阿里云百炼平台](https://bailian.console.aliyun.com/) 注册账号
-2. 在 [API Key 管理](https://bailian.console.aliyun.com/?apiKey=1#/api-key) 页面获取 API 密钥
-3. 配置如下：
+1. Truy cập [Nền tảng Alibaba Cloud Bailian](https://bailian.console.aliyun.com/) để đăng ký tài khoản
+2. Lấy khóa API tại trang [Quản lý API Key](https://bailian.console.aliyun.com/?apiKey=1#/api-key)
+3. Cấu hình như sau:
 
 ```yaml
 Memory:
@@ -138,13 +138,13 @@ Memory:
       config: {}
 ```
 
-### 使用智谱免费 LLM（完全免费方案）
+### Sử dụng LLM miễn phí của Zhipu (Phương án miễn phí hoàn toàn)
 
-智谱提供免费的 glm-4-flash 模型，配合 SQLite 可实现完全免费使用：
+Zhipu cung cấp mô hình `glm-4-flash` miễn phí, kết hợp với SQLite có thể sử dụng hoàn toàn miễn phí:
 
-1. 访问 [智谱AI开放平台](https://bigmodel.cn/) 注册账号
-2. 在 [API Keys](https://bigmodel.cn/usercenter/proj-mgmt/apikeys) 页面获取 API 密钥
-3. 配置如下：
+1. Truy cập [Nền tảng mở Zhipu AI](https://bigmodel.cn/) để đăng ký tài khoản
+2. Lấy khóa API tại trang [API Keys](https://bigmodel.cn/usercenter/proj-mgmt/apikeys)
+3. Cấu hình như sau:
 
 ```yaml
 Memory:
@@ -152,7 +152,7 @@ Memory:
     type: powermem
     enable_user_profile: true
     llm:
-      provider: openai  # 使用 openai 兼容模式
+      provider: openai  # Sử dụng chế độ tương thích openai
       config:
         api_key: xxxxxxxxxxxxxxxx.xxxxxxxxxxxxxxxx
         model: glm-4-flash
@@ -168,7 +168,7 @@ Memory:
       config: {}
 ```
 
-### 使用 OpenAI
+### Sử dụng OpenAI
 
 ```yaml
 Memory:
@@ -192,14 +192,14 @@ Memory:
       config: {}
 ```
 
-### 使用 OceanBase（最佳性能方案）
+### Sử dụng OceanBase (Phương án hiệu năng tốt nhất)
 
-OceanBase 是 PowerMem 的最佳搭档，可实现最大性能释放：
+OceanBase là đối tác tối ưu nhất của PowerMem, giúp khai thác tối đa hiệu năng:
 
-1. 部署 OceanBase 数据库（支持开源本地部署或使用云服务）
-   - 开源部署：https://github.com/oceanbase/oceanbase
-   - 云服务：https://www.oceanbase.com/
-2. 配置如下：
+1. Triển khai cơ sở dữ liệu OceanBase (hỗ trợ triển khai mã nguồn mở cục bộ hoặc dùng dịch vụ đám mây)
+   - Triển khai mã nguồn mở: https://github.com/oceanbase/oceanbase
+   - Dịch vụ đám mây: https://www.oceanbase.com/
+2. Cấu hình như sau:
 
 ```yaml
 Memory:
@@ -225,33 +225,33 @@ Memory:
         user: root@test
         password: your_password
         db_name: powermem
-        collection_name: memories  # 默认值
-        embedding_model_dims: 1536  # 嵌入向量维度，必需参数
+        collection_name: memories  # Giá trị mặc định
+        embedding_model_dims: 1536  # Số chiều vector embedding, tham số bắt buộc
 ```
 
-## 设备记忆隔离
+## Cô lập bộ nhớ theo thiết bị
 
-PowerMem 会自动使用设备 ID（`device_id`）作为 `user_id` 进行记忆隔离。这意味着：
+PowerMem tự động sử dụng ID thiết bị (`device_id`) làm `user_id` để cô lập bộ nhớ. Điều này có nghĩa là:
 
-- 每个设备拥有独立的记忆空间
-- 不同设备之间的记忆完全隔离
-- 同一设备的多次对话可以共享记忆上下文
+- Mỗi thiết bị có không gian bộ nhớ riêng biệt
+- Bộ nhớ giữa các thiết bị khác nhau được cô lập hoàn toàn
+- Nhiều cuộc hội thoại trên cùng một thiết bị có thể chia sẻ ngữ cảnh bộ nhớ
 
-## 用户画像（UserMemory）
+## Hồ sơ người dùng (UserMemory)
 
-PowerMem 提供 `UserMemory` 类，可自动从对话中提取用户画像信息。
+PowerMem cung cấp lớp `UserMemory`, có thể tự động trích xuất thông tin hồ sơ người dùng từ các cuộc hội thoại.
 
-> 📌 **版本说明**：PowerMem 0.3.0+ 版本，用户画像功能支持 OceanBase、SeekDB、SQLite 三种存储后端。
+> 📌 **Lưu ý phiên bản**: Từ phiên bản PowerMem 0.3.0+, tính năng hồ sơ người dùng hỗ trợ ba backend lưu trữ là OceanBase, SeekDB và SQLite.
 
-### 启用用户画像
+### Bật hồ sơ người dùng
 
-在配置中设置 `enable_user_profile: true` 即可启用：
+Chỉ cần thiết lập `enable_user_profile: true` trong cấu hình để bật:
 
 ```yaml
 Memory:
   powermem:
     type: powermem
-    enable_user_profile: true  # 启用用户画像
+    enable_user_profile: true  # Bật hồ sơ người dùng
     llm:
       provider: qwen
       config:
@@ -264,82 +264,81 @@ Memory:
         model: text-embedding-v4
         openai_base_url: https://dashscope.aliyuncs.com/compatible-mode/v1
     vector_store:
-      provider: sqlite  # 用户画像支持: oceanbase、seekdb、sqlite
+      provider: sqlite  # Hỗ trợ hồ sơ người dùng: oceanbase, seekdb, sqlite
       config: {}
 ```
 
-### 用户画像能力
+### Khả năng của hồ sơ người dùng
 
-| 能力 | 说明 |
+| Khả năng | Mô tả |
 |------|------|
-| **信息提取** | 自动从对话中提取姓名、年龄、职业、兴趣等 |
-| **持续更新** | 随着对话进行，不断完善用户画像 |
-| **画像检索** | 将用户画像与记忆搜索结合，提升检索相关性 |
-| **智能遗忘** | 基于艾宾浩斯遗忘曲线，淡化过时信息 |
+| **Trích xuất thông tin** | Tự động trích xuất tên, tuổi, nghề nghiệp, sở thích, v.v. từ hội thoại |
+| **Cập nhật liên tục** | Không ngừng hoàn thiện hồ sơ người dùng theo tiến trình hội thoại |
+| **Truy xuất hồ sơ** | Kết hợp hồ sơ người dùng với tìm kiếm ký ức để nâng cao độ liên quan của kết quả truy xuất |
+| **Quên thông minh** | Dựa trên đường cong quên Ebbinghaus, làm mờ dần thông tin lỗi thời |
 
-### 工作原理
+### Nguyên lý hoạt động
 
-启用用户画像后，小智在查询记忆时会自动返回：
-1. **用户画像**：用户的基本信息、兴趣爱好等
-2. **相关记忆**：与当前对话相关的历史记忆
+Sau khi bật hồ sơ người dùng, khi truy vấn bộ nhớ, Xiaozhi sẽ tự động trả về:
+1. **Hồ sơ người dùng**: Thông tin cơ bản, sở thích, thói quen của người dùng, v.v.
+2. **Ký ức liên quan**: Các ký ức lịch sử có liên quan đến cuộc hội thoại hiện tại
 
-> ✅ **版本说明**：PowerMem 0.3.0+ 版本，用户画像功能支持 OceanBase、SeekDB、SQLite 三种存储后端。
+> ✅ **Lưu ý phiên bản**: Từ phiên bản PowerMem 0.3.0+, tính năng hồ sơ người dùng hỗ trợ ba backend lưu trữ là OceanBase, SeekDB và SQLite.
 
-## 与其他记忆组件的对比
+## So sánh với các thành phần bộ nhớ khác
 
-| 特性 | PowerMem | mem0ai | mem_local_short |
+| Tính năng | PowerMem | mem0ai | mem_local_short |
 |------|----------|--------|-----------------|
-| 工作方式 | 本地总结 | 云端接口 | 本地总结 |
-| 存储位置 | 本地/云端DB | 云端 | 本地YAML |
-| 费用 | 取决于LLM和DB | 1000次/月免费 | 完全免费 |
-| 智能检索 | ✅ 向量搜索 | ✅ 向量搜索 | ❌ 全量返回 |
-| 用户画像 | ✅ UserMemory | ❌ | ❌ |
-| 智能遗忘 | ✅ 遗忘曲线 | ❌ | ❌ |
-| 私有部署 | ✅ 支持 | ❌ 仅云端 | ✅ 支持 |
-| 数据库支持 | OceanBase(推荐)/SeekDB/PostgreSQL/SQLite | - | YAML 文件 |
+| Cách thức hoạt động | Tóm tắt cục bộ | API đám mây | Tóm tắt cục bộ |
+| Vị trí lưu trữ | DB cục bộ/đám mây | Đám mây | Tệp YAML cục bộ |
+| Chi phí | Tùy thuộc LLM và DB | Miễn phí 1000 lượt/tháng | Hoàn toàn miễn phí |
+| Truy xuất thông minh | ✅ Tìm kiếm vector | ✅ Tìm kiếm vector | ❌ Trả về toàn bộ |
+| Hồ sơ người dùng | ✅ UserMemory | ❌ | ❌ |
+| Quên thông minh | ✅ Đường cong quên | ❌ | ❌ |
+| Triển khai riêng tư | ✅ Hỗ trợ | ❌ Chỉ đám mây | ✅ Hỗ trợ |
+| Hỗ trợ cơ sở dữ liệu | OceanBase (Khuyến nghị)/SeekDB/PostgreSQL/SQLite | - | Tệp YAML |
 
-## 常见问题
+## Câu hỏi thường gặp
 
-### 1. API 密钥错误
+### 1. Lỗi khóa API
 
-如果出现 `API key is required` 错误，请检查：
-- `llm_api_key` 和 `embedding_api_key` 是否正确填写
-- API 密钥是否有效
+Nếu xuất hiện lỗi `API key is required`, vui lòng kiểm tra:
+- `llm_api_key` và `embedding_api_key` đã được điền chính xác chưa
+- Khóa API còn hiệu lực hay không
 
-### 2. 模型不存在
+### 2. Mô hình không tồn tại
 
-如果出现模型不存在的错误，请确认：
-- `llm_model` 和 `embedding_model` 名称是否正确
-- 对应的模型服务是否已开通
+Nếu xuất hiện lỗi mô hình không tồn tại, vui lòng xác nhận:
+- Tên `llm_model` và `embedding_model` đã chính xác chưa
+- Dịch vụ mô hình tương ứng đã được kích hoạt chưa
 
-### 3. 连接超时
+### 3. Hết thời gian kết nối (Timeout)
 
-如果出现连接超时，可以尝试：
-- 检查网络连接
-- 如果使用代理，配置 `llm_base_url` 和 `embedding_base_url`
+Nếu xảy ra lỗi hết thời gian kết nối, có thể thử:
+- Kiểm tra kết nối mạng
+- Nếu sử dụng proxy, hãy cấu hình `llm_base_url` và `embedding_base_url`
 
-## 测试验证
+## Kiểm thử xác minh
 
-可以在虚拟环境中测试 PowerMem 是否正常工作：
+Có thể kiểm tra xem PowerMem có hoạt động bình thường trong môi trường ảo hay không:
 
 ```bash
-# 激活虚拟环境
+# Kích hoạt môi trường ảo
 source .venv/bin/activate
 
-# 测试 PowerMem 导入
+# Kiểm thử import PowerMem
 python -c "from powermem import AsyncMemory; print('PowerMem 导入成功')"
 
-# 测试 UserMemory 导入（用户画像功能）
+# Kiểm thử import UserMemory (tính năng hồ sơ người dùng)
 python -c "from powermem import UserMemory; print('UserMemory 导入成功')"
 ```
 
-## 更多资源
+## Tài nguyên khác
 
-- [PowerMem 官方文档](https://www.powermem.ai/)
-- [PowerMem GitHub 仓库](https://github.com/oceanbase/powermem)
-- [PowerMem 使用示例](https://github.com/oceanbase/powermem/tree/main/examples)
-- [OceanBase 官网](https://www.oceanbase.com/)
-- [OceanBase GitHub](https://github.com/oceanbase/oceanbase)
-- [SeekDB GitHub](https://github.com/oceanbase/seekdb)（AI原生搜索数据库）
-- [阿里云百炼平台](https://bailian.console.aliyun.com/)
-
+- [Tài liệu chính thức PowerMem](https://www.powermem.ai/)
+- [Kho lưu trữ GitHub PowerMem](https://github.com/oceanbase/powermem)
+- [Ví dụ sử dụng PowerMem](https://github.com/oceanbase/powermem/tree/main/examples)
+- [Trang chủ OceanBase](https://www.oceanbase.com/)
+- [GitHub OceanBase](https://github.com/oceanbase/oceanbase)
+- [GitHub SeekDB](https://github.com/oceanbase/seekdb) (Cơ sở dữ liệu tìm kiếm AI nguyên bản)
+- [Nền tảng Alibaba Cloud Bailian](https://bailian.console.aliyun.com/)

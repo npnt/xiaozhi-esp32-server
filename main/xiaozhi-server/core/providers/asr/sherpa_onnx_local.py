@@ -3,6 +3,7 @@ import wave
 import os
 import sys
 import io
+import glob
 from config.logger import setup_logging
 from typing import Optional, Tuple, List
 from core.providers.asr.dto.dto import InterfaceType
@@ -17,7 +18,7 @@ TAG = __name__
 logger = setup_logging()
 
 
-# 捕获标准输出
+# Bắt luồng đầu ra tiêu chuẩn (stdout)
 class CaptureOutput:
     def __enter__(self):
         self._output = io.StringIO()
@@ -29,7 +30,7 @@ class CaptureOutput:
         self.output = self._output.getvalue()
         self._output.close()
 
-        # 将捕获到的内容通过 logger 输出
+        # Xuất nội dung bắt được qua logger
         if self.output:
             logger.bind(tag=TAG).info(self.output.strip())
 
@@ -39,56 +40,59 @@ class ASRProvider(ASRProviderBase):
         super().__init__()
         self.interface_type = InterfaceType.LOCAL
         self.model_dir = config.get("model_dir")
-        self.output_dir = config.get("output_dir")
-        self.model_type = config.get("model_type", "sense_voice")  # 支持 paraformer
+        self.output_dir = config.get("output_dir") or "tmp/"
+        self.model_type = config.get("model_type", "sense_voice")  # Hỗ trợ: paraformer / zipformer
+        self.num_threads = int(config.get("num_threads", 2))
         self.delete_audio_file = delete_audio_file
 
-        # 确保输出目录存在
+        if not self.model_dir:
+            raise ValueError("Cấu hình ASR thiếu tham số 'model_dir'")
+
+        # Đảm bảo thư mục xuất tệp tạm tồn tại
         os.makedirs(self.output_dir, exist_ok=True)
 
-        # 初始化模型文件路径
-        model_files = {
-            "model.int8.onnx": os.path.join(self.model_dir, "model.int8.onnx"),
-            "tokens.txt": os.path.join(self.model_dir, "tokens.txt"),
-        }
-
-        # 下载并检查模型文件
-        try:
-            for file_name, file_path in model_files.items():
-                if not os.path.isfile(file_path):
-                    logger.bind(tag=TAG).info(f"正在下载模型文件: {file_name}")
-                    model_file_download(
-                        model_id="pengzhendong/sherpa-onnx-sense-voice-zh-en-ja-ko-yue",
-                        file_path=file_name,
-                        local_dir=self.model_dir,
-                    )
-
-                    if not os.path.isfile(file_path):
-                        raise FileNotFoundError(f"模型文件下载失败: {file_path}")
-
-            self.model_path = model_files["model.int8.onnx"]
-            self.tokens_path = model_files["tokens.txt"]
-
-        except Exception as e:
-            logger.bind(tag=TAG).error(f"模型文件处理失败: {str(e)}")
-            raise
-
         with CaptureOutput():
-            if self.model_type == "paraformer":
+            if self.model_type == "zipformer":
+                encoder_path, decoder_path, joiner_path, tokens_path = (
+                    self._resolve_zipformer_files(self.model_dir)
+                )
+                logger.bind(tag=TAG).info(
+                    f"Đang tải mô hình Zipformer: encoder={os.path.basename(encoder_path)}, "
+                    f"decoder={os.path.basename(decoder_path)}, "
+                    f"joiner={os.path.basename(joiner_path)}"
+                )
+                self.model = sherpa_onnx.OfflineRecognizer.from_transducer(
+                    encoder=encoder_path,
+                    decoder=decoder_path,
+                    joiner=joiner_path,
+                    tokens=tokens_path,
+                    num_threads=self.num_threads,
+                    sample_rate=16000,
+                    feature_dim=80,
+                    decoding_method="greedy_search",
+                    debug=False,
+                )
+            elif self.model_type == "paraformer":
+                self.model_path, self.tokens_path = self._ensure_single_onnx_model(
+                    "model.int8.onnx"
+                )
                 self.model = sherpa_onnx.OfflineRecognizer.from_paraformer(
                     paraformer=self.model_path,
                     tokens=self.tokens_path,
-                    num_threads=2,
+                    num_threads=self.num_threads,
                     sample_rate=16000,
                     feature_dim=80,
                     decoding_method="greedy_search",
                     debug=False,
                 )
             else:  # sense_voice
+                self.model_path, self.tokens_path = self._ensure_single_onnx_model(
+                    "model.int8.onnx"
+                )
                 self.model = sherpa_onnx.OfflineRecognizer.from_sense_voice(
                     model=self.model_path,
                     tokens=self.tokens_path,
-                    num_threads=2,
+                    num_threads=self.num_threads,
                     sample_rate=16000,
                     feature_dim=80,
                     decoding_method="greedy_search",
@@ -96,22 +100,87 @@ class ASRProvider(ASRProviderBase):
                     use_itn=True,
                 )
 
+    def _pick_file(self, patterns: List[str], label: str) -> str:
+        for pat in patterns:
+            full_pat = os.path.join(self.model_dir, pat)
+            matches = sorted(glob.glob(full_pat))
+            if matches:
+                return matches[0]
+        raise FileNotFoundError(
+            f"Không tìm thấy tệp {label} của Zipformer trong thư mục: {self.model_dir} (mẫu tìm kiếm={patterns})"
+        )
+
+    def _resolve_zipformer_files(self, model_dir: str) -> Tuple[str, str, str, str]:
+        if not os.path.isdir(model_dir):
+            raise FileNotFoundError(f"Thư mục mô hình Zipformer không tồn tại: {model_dir}")
+
+        encoder_path = self._pick_file(
+            [
+                "encoder-epoch-12-avg-8.int8.onnx",
+                "encoder*.int8.onnx",
+                "encoder*.onnx",
+            ],
+            "encoder",
+        )
+        decoder_path = self._pick_file(
+            [
+                "decoder-epoch-12-avg-8.onnx",
+                "decoder*.onnx",
+            ],
+            "decoder",
+        )
+        joiner_path = self._pick_file(
+            [
+                "joiner-epoch-12-avg-8.int8.onnx",
+                "joiner*.int8.onnx",
+                "joiner*.onnx",
+            ],
+            "joiner",
+        )
+        tokens_path = os.path.join(model_dir, "tokens.txt")
+        if not os.path.isfile(tokens_path):
+            raise FileNotFoundError(f"Không tìm thấy tệp tokens.txt trong thư mục: {model_dir}")
+
+        return encoder_path, decoder_path, joiner_path, tokens_path
+
+    def _ensure_single_onnx_model(self, default_onnx_name: str) -> Tuple[str, str]:
+        model_files = {
+            default_onnx_name: os.path.join(self.model_dir, default_onnx_name),
+            "tokens.txt": os.path.join(self.model_dir, "tokens.txt"),
+        }
+        try:
+            for file_name, file_path in model_files.items():
+                if not os.path.isfile(file_path):
+                    logger.bind(tag=TAG).info(f"Đang tải tệp mô hình: {file_name}")
+                    model_file_download(
+                        model_id="pengzhendong/sherpa-onnx-sense-voice-zh-en-ja-ko-yue",
+                        file_path=file_name,
+                        local_dir=self.model_dir,
+                    )
+
+                    if not os.path.isfile(file_path):
+                        raise FileNotFoundError(f"Tải tệp mô hình thất bại: {file_path}")
+
+            return model_files[default_onnx_name], model_files["tokens.txt"]
+        except Exception as e:
+            logger.bind(tag=TAG).error(f"Xử lý tệp mô hình thất bại: {str(e)}")
+            raise
+
     def read_wave(self, wave_filename: str) -> Tuple[np.ndarray, int]:
         """
-        Args:
+        Tham số:
         wave_filename:
-            Path to a wave file. It should be single channel and each sample should
-            be 16-bit. Its sample rate does not need to be 16kHz.
-        Returns:
-        Return a tuple containing:
-        - A 1-D array of dtype np.float32 containing the samples, which are
-        normalized to the range [-1, 1].
-        - sample rate of the wave file
+            Đường dẫn đến tệp âm thanh wav. Yêu cầu âm thanh đơn kênh (mono) và mỗi mẫu 16-bit.
+            Tần số lấy mẫu không bắt buộc phải là 16kHz.
+        Trả về:
+        Bộ tuple gồm:
+        - Mảng 1 chiều kiểu np.float32 chứa các mẫu âm thanh được chuẩn hóa về dải [-1, 1].
+        - Tần số lấy mẫu (sample rate) của tệp wav.
         """
 
         with wave.open(wave_filename) as f:
             assert f.getnchannels() == 1, f.getnchannels()
-            assert f.getsampwidth() == 2, f.getsampwidth()  # it is in bytes
+            assert f.getsampwidth() == 2, f.getsampwidth()  # tính theo byte (16-bit = 2 bytes)
             num_samples = f.getnframes()
             samples = f.readframes(num_samples)
             samples_int16 = np.frombuffer(samples, dtype=np.int16)
@@ -126,7 +195,7 @@ class ASRProvider(ASRProviderBase):
     async def speech_to_text(
         self, opus_data: List[bytes], session_id: str, artifacts=None
     ) -> Tuple[Optional[str], Optional[str]]:
-        """语音转文本主处理逻辑"""
+        """Luồng xử lý chính chuyển đổi giọng nói thành văn bản (STT)"""
         file_path = None
         try:
             if artifacts is None:
@@ -140,11 +209,12 @@ class ASRProvider(ASRProviderBase):
             self.model.decode_stream(s)
             text = s.result.text
             logger.bind(tag=TAG).debug(
-                f"语音识别耗时: {time.time() - start_time:.3f}s | 结果: {text}"
+                f"Thời gian nhận dạng giọng nói: {time.time() - start_time:.3f}s | Kết quả: {text}"
             )
 
             return text, file_path
 
         except Exception as e:
-            logger.bind(tag=TAG).error(f"语音识别失败: {e}", exc_info=True)
+            logger.bind(tag=TAG).error(f"Nhận dạng giọng nói thất bại: {e}", exc_info=True)
             return "", file_path
+        

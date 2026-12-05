@@ -1,33 +1,33 @@
-# 数字人digital-human启动方法
+# Hướng dẫn khởi chạy Digital Human (digital-human)
 
-## 概述
+## Tổng quan
 
-测试页面集成了基于 **Sherpa-ONNX** 的高精度语音唤醒功能，支持自定义唤醒词和实时检测。使用轻量级关键词检测模型，提供毫秒级响应速度。
+Trang kiểm thử tích hợp tính năng đánh thức bằng giọng nói độ chính xác cao dựa trên **Sherpa-ONNX**, hỗ trợ tùy chỉnh từ đánh thức và phát hiện theo thời gian thực. Sử dụng mô hình phát hiện từ khóa (KWS) gọn nhẹ, mang lại tốc độ phản hồi ở mức mili-giây.
 
-## 唤醒词模型
+## Mô hình từ đánh thức
 
-### 模型下载（必需）
+### Tải xuống mô hình (Bắt buộc)
 
-**重要说明**: 项目不包含模型文件，需要提前下载配置。
+**Lưu ý quan trọng**: Dự án không bao gồm sẵn các tệp mô hình, cần tải xuống và cấu hình trước.
 
-### 官方模型下载地址
+### Địa chỉ tải mô hình chính thức
 
-- **官方模型列表**: <https://csukuangfj.github.io/sherpa/onnx/kws/pretrained_models/index.html>
-- **推荐模型**: `sherpa-onnx-kws-zipformer-wenetspeech-3.3M-2024-01-01`
+- **Danh sách mô hình chính thức**: <https://csukuangfj.github.io/sherpa/onnx/kws/pretrained_models/index.html>
+- **Mô hình khuyến nghị**: `sherpa-onnx-kws-zipformer-wenetspeech-3.3M-2024-01-01`
 
-### 下载和配置步骤
+### Các bước tải xuống và cấu hình
 
-#### 1. 下载模型包
+#### 1. Tải gói mô hình
 
 ```bash
-# 方法1：直接下载（推荐）
+# Cách 1: Tải trực tiếp (Khuyến nghị)
 cd main/digital-human/wakeword_runtime/
 wget https://github.com/k2-fsa/sherpa-onnx/releases/download/kws-models/sherpa-onnx-kws-zipformer-wenetspeech-3.3M-2024-01-01.tar.bz2
 
-# 解压
+# Giải nén
 tar xvf sherpa-onnx-kws-zipformer-wenetspeech-3.3M-2024-01-01.tar.bz2
 
-# 方法2：使用ModelScope
+# Cách 2: Sử dụng ModelScope
 pip install modelscope
 python -c "
 from modelscope import snapshot_download
@@ -35,112 +35,112 @@ snapshot_download('pkufool/sherpa-onnx-kws-zipformer-wenetspeech-3.3M-2024-01-01
 "
 ```
 
-#### 2. 配置模型文件
+#### 2. Cấu hình tệp mô hình
 
-模型包下载后包含以下文件：
+Sau khi tải xuống, gói mô hình bao gồm các tệp sau:
 
 ```
 sherpa-onnx-kws-zipformer-wenetspeech-3.3M-2024-01-01/
-├── encoder-epoch-12-avg-2-chunk-16-left-64.int8.onnx    # 速度优先
+├── encoder-epoch-12-avg-2-chunk-16-left-64.int8.onnx    # Ưu tiên tốc độ
 ├── encoder-epoch-12-avg-2-chunk-16-left-64.onnx
-├── encoder-epoch-99-avg-1-chunk-16-left-64.int8.onnx    # 速度优先
-├── encoder-epoch-99-avg-1-chunk-16-left-64.onnx         # 精度优先
+├── encoder-epoch-99-avg-1-chunk-16-left-64.int8.onnx    # Ưu tiên tốc độ
+├── encoder-epoch-99-avg-1-chunk-16-left-64.onnx         # Ưu tiên độ chính xác
 ├── decoder-epoch-12-avg-2-chunk-16-left-64.onnx
-├── decoder-epoch-99-avg-1-chunk-16-left-64.onnx         # 精度优先
-├── joiner-epoch-12-avg-2-chunk-16-left-64.int8.onnx     # 速度优先
+├── decoder-epoch-99-avg-1-chunk-16-left-64.onnx         # Ưu tiên độ chính xác
+├── joiner-epoch-12-avg-2-chunk-16-left-64.int8.onnx     # Ưu tiên tốc độ
 ├── joiner-epoch-12-avg-2-chunk-16-left-64.onnx
-├── joiner-epoch-99-avg-1-chunk-16-left-64.int8.onnx     # 速度优先
-├── joiner-epoch-99-avg-1-chunk-16-left-64.onnx          # 精度优先
-├── tokens.txt                    # Token映射表（必需）
-├── keywords_raw.txt              # 模型包里可能附带（可选，runtime 不依赖）
-├── keywords.txt                  # 现成的
-├── test_wavs/                    # 测试音频（可选）
-├── configuration.json            # 模型元信息（可选）
-└── README.md                     # 说明文档（可选）
+├── joiner-epoch-99-avg-1-chunk-16-left-64.int8.onnx     # Ưu tiên tốc độ
+├── joiner-epoch-99-avg-1-chunk-16-left-64.onnx          # Ưu tiên độ chính xác
+├── tokens.txt                    # Bảng ánh xạ Token (Bắt buộc)
+├── keywords_raw.txt              # Có thể đi kèm trong gói mô hình (Tùy chọn, runtime không phụ thuộc)
+├── keywords.txt                  # Có sẵn
+├── test_wavs/                    # Âm thanh kiểm thử (Tùy chọn)
+├── configuration.json            # Siêu dữ liệu mô hình (Tùy chọn)
+└── README.md                     # Tài liệu hướng dẫn (Tùy chọn)
 ```
 
-#### 3. 选择配置方案
+#### 3. Chọn phương án cấu hình
 
-**方案一：精度优先（推荐）**
+**Phương án 1: Ưu tiên độ chính xác (Khuyến nghị)**
 
 ```bash
 cd sherpa-onnx-kws-zipformer-wenetspeech-3.3M-2024-01-01
 
-# 创建模型目录
+# Tạo thư mục mô hình
 mkdir -p ../models
 
-# 复制精度优先的epoch-99 fp32三件套
+# Sao chép bộ 3 tệp epoch-99 fp32 ưu tiên độ chính xác
 cp encoder-epoch-99-avg-1-chunk-16-left-64.onnx ../models/encoder.onnx
 cp decoder-epoch-99-avg-1-chunk-16-left-64.onnx ../models/decoder.onnx
 cp joiner-epoch-99-avg-1-chunk-16-left-64.onnx ../models/joiner.onnx
 
-# 复制配套文件
+# Sao chép tệp đi kèm
 cp tokens.txt ../models/tokens.txt
-# keywords_raw.txt 如果模型包里附带，可自行保留；runtime 不依赖它
+# keywords_raw.txt nếu có đi kèm trong gói mô hình thì có thể giữ lại; runtime không phụ thuộc vào tệp này
 ```
 
-**方案二：速度优先**
+**Phương án 2: Ưu tiên tốc độ**
 
 ```bash
 cd sherpa-onnx-kws-zipformer-wenetspeech-3.3M-2024-01-01
 
-# 创建模型目录
+# Tạo thư mục mô hình
 mkdir -p ../models
 
-# 复制速度优先的epoch-99 int8三件套
+# Sao chép bộ 3 tệp epoch-99 int8 ưu tiên tốc độ
 cp encoder-epoch-99-avg-1-chunk-16-left-64.int8.onnx ../models/encoder.onnx
 cp decoder-epoch-99-avg-1-chunk-16-left-64.onnx ../models/decoder.onnx
 cp joiner-epoch-99-avg-1-chunk-16-left-64.int8.onnx ../models/joiner.onnx
 
-# 复制配套文件
+# Sao chép tệp đi kèm
 cp tokens.txt ../models/tokens.txt
 ```
 
-**注意事项**:
+**Lưu ý**:
 
-- **不要混用 fp32 与 int8**：三个模型文件必须保持一致的精度
-- **优先选择 epoch-99**：比 epoch-12 训练更充分，精度更高
-- **必需文件**：`encoder.onnx` + `decoder.onnx` + `joiner.onnx` + `tokens.txt` + `keywords.txt`
+- **Không trộn lẫn fp32 và int8**: Cả ba tệp mô hình phải duy trì cùng một độ chính xác nhất quán
+- **Ưu tiên chọn epoch-99**: Được huấn luyện đầy đủ hơn epoch-12, cho độ chính xác cao hơn
+- **Các tệp bắt buộc**: `encoder.onnx` + `decoder.onnx` + `joiner.onnx` + `tokens.txt` + `keywords.txt`
 
-### 最终模型文件结构
+### Cấu trúc tệp mô hình cuối cùng
 
-配置完成后，模型文件应放在 `wakeword_runtime/models/` 目录下，完整路径为 `main/digital-human/wakeword_runtime/models/`：
+Sau khi cấu hình hoàn tất, các tệp mô hình phải được đặt trong thư mục `wakeword_runtime/models/`, đường dẫn đầy đủ là `main/digital-human/wakeword_runtime/models/`:
 
 ```
 wakeword_runtime/models/
-├── encoder.onnx      # 编码器模型（重命名后）
-├── decoder.onnx      # 解码器模型（重命名后）
-├── joiner.onnx       # 连接器模型（重命名后）
-├── tokens.txt        # 拼音 Token 映射表（228行版本）
-├── keywords.txt      # 关键词配置文件（首次启动自动生成）
-└── keywords_raw.txt  # 可选，runtime 不依赖
+├── encoder.onnx      # Mô hình encoder (sau khi đổi tên)
+├── decoder.onnx      # Mô hình decoder (sau khi đổi tên)
+├── joiner.onnx       # Mô hình joiner (sau khi đổi tên)
+├── tokens.txt        # Bảng ánh xạ Token Pinyin (phiên bản 228 dòng)
+├── keywords.txt      # Tệp cấu hình từ khóa (tự động tạo khi khởi chạy lần đầu)
+└── keywords_raw.txt  # Tùy chọn, runtime không phụ thuộc
 ```
 
-## 启动方式
+## Cách khởi chạy
 
-在 `main/digital-human` 目录执行：
+Chạy lệnh sau tại thư mục `main/digital-human`:
 
 ```bash
 pip install -r wakeword_runtime/requirements.txt
 python start.py
 ```
 
-启动后默认地址：
+Địa chỉ mặc định sau khi khởi chạy:
 
-- 页面地址：`http://127.0.0.1:8006/index.html`
-- 事件桥地址：`ws://127.0.0.1:8006/wakeword-ws`
-- 健康检查：`http://127.0.0.1:8006/health`
+- Địa chỉ trang web: `http://127.0.0.1:8006/index.html`
+- Địa chỉ cầu nối sự kiện: `ws://127.0.0.1:8006/wakeword-ws`
+- Kiểm tra trạng thái: `http://127.0.0.1:8006/health`
 
-停止方式：
+Cách dừng:
 
-- 在运行终端按 `Ctrl+C`
-- 会同时停止静态页面服务、事件桥和唤醒词检测流程
+- Nhấn `Ctrl+C` trên terminal đang chạy
+- Thao tác này sẽ đồng thời dừng dịch vụ trang tĩnh, cầu nối sự kiện và tiến trình phát hiện từ đánh thức
 
-## 配置文件说明
+## Giải thích tệp cấu hình
 
-配置文件位于 [main/digital-human/wakeword_runtime/config.json](../main/digital-human/wakeword_runtime/config.json)。
+Tệp cấu hình nằm tại [main/digital-human/wakeword_runtime/config.json](../main/digital-human/wakeword_runtime/config.json).
 
-当前主要配置项：
+Các mục cấu hình chính hiện tại:
 
 ```json
 {
@@ -170,51 +170,51 @@ python start.py
 }
 ```
 
-各字段含义：
+Ý nghĩa các trường:
 
-| 参数 | 说明 |
+| Tham số | Mô tả |
 | --- | --- |
-| `wakeword.enabled` | 是否启用本地唤醒词检测 |
-| `model_dir` | 模型和词表所在目录 |
-| `audio.input_device` | 麦克风输入设备，默认使用系统默认设备 |
-| `audio.sample_rate` | 采样率，默认 `16000` |
-| `audio.channels` | 声道数，默认 `1` |
-| `detector.num_threads` | 检测器线程数 |
-| `detector.provider` | 推理 provider，当前通常为 `cpu` |
-| `detector.max_active_paths` | 搜索路径数 |
-| `detector.keywords_score` | 关键词增强分数 |
-| `detector.keywords_threshold` | 检测阈值 |
-| `detector.num_trailing_blanks` | 尾随空白数量 |
-| `detector.cooldown_seconds` | 连续触发冷却时间 |
-| `logging.level` | 日志等级 |
-| `logging.dir` | 日志目录 |
-| `logging.file` | 日志文件名 |
+| `wakeword.enabled` | Có bật phát hiện từ đánh thức cục bộ hay không |
+| `model_dir` | Thư mục chứa mô hình và bảng từ vựng |
+| `audio.input_device` | Thiết bị đầu vào micro, mặc định sử dụng thiết bị mặc định của hệ thống |
+| `audio.sample_rate` | Tần số lấy mẫu, mặc định `16000` |
+| `audio.channels` | Số kênh âm thanh, mặc định `1` |
+| `detector.num_threads` | Số luồng của bộ phát hiện |
+| `detector.provider` | Provider suy luận, hiện tại thường là `cpu` |
+| `detector.max_active_paths` | Số đường tìm kiếm |
+| `detector.keywords_score` | Điểm tăng cường từ khóa |
+| `detector.keywords_threshold` | Ngưỡng phát hiện |
+| `detector.num_trailing_blanks` | Số khoảng trống theo sau |
+| `detector.cooldown_seconds` | Thời gian chờ giữa các lần kích hoạt liên tiếp |
+| `logging.level` | Mức độ ghi log |
+| `logging.dir` | Thư mục lưu log |
+| `logging.file` | Tên tệp log |
 
-## 推荐使用流程
+## Quy trình sử dụng khuyến nghị
 
-### 首次使用
+### Lần đầu sử dụng
 
-1. 准备 `models/` 目录下的模型文件和 `tokens.txt`
-2. 确认 `models/keywords.txt` 存在
-3. 在 `digital-human` 目录运行 `python start.py`
-4. 浏览器打开 `http://127.0.0.1:8006/index.html`
-5. 进入设置页检查“唤醒词”配置
+1. Chuẩn bị các tệp mô hình và `tokens.txt` trong thư mục `models/`
+2. Xác nhận tệp `models/keywords.txt` tồn tại
+3. Chạy `python start.py` trong thư mục `digital-human`
+4. Mở trình duyệt truy cập `http://127.0.0.1:8006/index.html`
+5. Vào trang cài đặt để kiểm tra cấu hình "Từ đánh thức"
 
-### 修改唤醒词
+### Thay đổi từ đánh thức
 
-1. 打开数字人页面设置
-2. 切到“唤醒词”页签
-3. 修改启用状态或唤醒词列表
-4. 点击“应用唤醒词”
-5. 根据提示决定是否立即重启
+1. Mở phần cài đặt trên trang Digital Human
+2. Chuyển sang tab "Từ đánh thức"
+3. Sửa đổi trạng thái kích hoạt hoặc danh sách từ đánh thức
+4. Nhấn "Áp dụng từ đánh thức"
+5. Quyết định có khởi động lại ngay hay không dựa theo thông báo gợi ý
 
-### 禁用唤醒词
+### Tắt từ đánh thức
 
-1. 将“启用本地唤醒词”改成禁用
-2. 点击“应用唤醒词”
-3. 建议立即重启一次
+1. Chuyển "Bật từ đánh thức cục bộ" sang tắt (vô hiệu hóa)
+2. Nhấn "Áp dụng từ đánh thức"
+3. Khuyến nghị khởi động lại một lần ngay sau đó
 
-禁用后：
+Sau khi tắt:
 
-- 页面与事件桥仍然可用
-- 唤醒词检测不会继续运行
+- Trang web và cầu nối sự kiện vẫn hoạt động bình thường
+- Tiến trình phát hiện từ đánh thức sẽ không tiếp tục chạy

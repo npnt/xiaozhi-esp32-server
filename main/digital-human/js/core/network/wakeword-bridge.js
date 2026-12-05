@@ -185,7 +185,7 @@ function buildWakewordBridgeUrl() {
     if (configured && configured.trim()) {
         return configured.trim();
     }
-    return 'ws://127.0.0.1:8006/wakeword-ws';
+    return 'ws://127.0.0.1:8010/wakeword-ws';
 }
 
 function parseWakewordBridgeMessage(rawData) {

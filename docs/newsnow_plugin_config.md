@@ -1,23 +1,23 @@
-# get_news_from_newsnow 插件新闻源配置指南
+# Hướng dẫn cấu hình nguồn tin tức cho plugin get_news_from_newsnow
 
-## 概述
+## Tổng quan
 
-`get_news_from_newsnow` 插件现在支持通过Web管理界面动态配置新闻源，不再需要修改代码。用户可以在智控台中为每个智能体配置不同的新闻源。
+Plugin `get_news_from_newsnow` hiện đã hỗ trợ cấu hình động các nguồn tin tức thông qua giao diện quản trị Web mà không cần sửa đổi mã nguồn. Người dùng có thể cấu hình các nguồn tin tức khác nhau cho từng tác tử (agent) trong Bảng điều khiển thông minh (智控台).
 
-## 配置方式
+## Phương thức cấu hình
 
-### 1. 通过Web管理界面配置（推荐）
+### 1. Cấu hình qua giao diện quản trị Web (Khuyên dùng)
 
-1. 登录智控台
-2. 进入"角色配置"页面
-3. 选择要配置的智能体
-4. 点击"编辑功能"按钮
-5. 在右侧参数配置区域找到"newsnow新闻聚合"插件
-6. 在"新闻源配置"字段中输入分号分隔的中文名称
+1. Đăng nhập vào Bảng điều khiển thông minh (智控台)
+2. Vào trang "Cấu hình vai trò (角色配置)"
+3. Chọn tác tử cần cấu hình
+4. Nhấp vào nút "Chỉnh sửa tính năng (编辑功能)"
+5. Tại khu vực cấu hình tham số bên phải, tìm plugin "newsnow新闻聚合" (Tổng hợp tin tức newsnow)
+6. Nhập các tên tiếng Trung được phân tách bằng dấu chấm phẩy vào trường "Cấu hình nguồn tin tức (新闻源配置)"
 
-### 2. 配置文件方式
+### 2. Phương thức tệp cấu hình
 
-在 `config.yaml` 中配置：
+Cấu hình trong `config.yaml`:
 
 ```yaml
 plugins:
@@ -26,23 +26,23 @@ plugins:
     news_sources: "澎湃新闻;百度热搜;财联社;微博;抖音"
 ```
 
-## 新闻源配置格式
+## Định dạng cấu hình nguồn tin tức
 
-新闻源配置使用分号分隔的中文名称，格式为：
+Cấu hình nguồn tin tức sử dụng các tên tiếng Trung phân tách bằng dấu chấm phẩy, có định dạng như sau:
 
 ```
-中文名称1;中文名称2;中文名称3
+Tên_tiếng_Trung_1;Tên_tiếng_Trung_2;Tên_tiếng_Trung_3
 ```
 
-### 配置示例
+### Ví dụ cấu hình
 
 ```
 澎湃新闻;百度热搜;财联社;微博;抖音;知乎;36氪
 ```
 
-## 支持的新闻源
+## Các nguồn tin tức được hỗ trợ
 
-插件支持以下新闻源的中文名称：
+Plugin hỗ trợ tên tiếng Trung của các nguồn tin tức sau:
 
 - 澎湃新闻
 - 百度热搜
@@ -73,33 +73,33 @@ plugins:
 - 卫星通讯社
 - 百度贴吧
 - 靠谱新闻
-- 以及更多...
+- Và nhiều nguồn khác...
 
-## 默认配置
+## Cấu hình mặc định
 
-如果未配置新闻源，插件将使用以下默认配置：
+Nếu không cấu hình nguồn tin tức, plugin sẽ sử dụng cấu hình mặc định sau:
 
 ```
 澎湃新闻;百度热搜;财联社
 ```
 
-## 使用说明
+## Hướng dẫn sử dụng
 
-1. **配置新闻源**：在Web界面或配置文件中设置新闻源的中文名称，用分号分隔
-2. **调用插件**：用户可以说"播报新闻"或"获取新闻"
-3. **指定新闻源**：用户可以说"播报澎湃新闻"或"获取百度热搜"
-4. **获取详情**：用户可以说"详细介绍这条新闻"
+1. **Cấu hình nguồn tin tức**: Thiết lập tên tiếng Trung của các nguồn tin tức trên giao diện Web hoặc trong tệp cấu hình, phân tách bằng dấu chấm phẩy
+2. **Gọi plugin**: Người dùng có thể nói "Phát tin tức" hoặc "Lấy tin tức" (hoặc "播报新闻" / "获取新闻")
+3. **Chỉ định nguồn tin tức**: Người dùng có thể nói "Phát tin 澎湃新闻" hoặc "Lấy tin 百度热搜"
+4. **Lấy thông tin chi tiết**: Người dùng có thể nói "Giới thiệu chi tiết bản tin này"
 
-## 工作原理
+## Nguyên lý hoạt động
 
-1. 插件接受中文名称作为参数（如"澎湃新闻"）
-2. 根据配置的新闻源列表，将中文名称转换为对应的英文ID（如"thepaper"）
-3. 使用英文ID调用API获取新闻数据
-4. 返回新闻内容给用户
+1. Plugin nhận tên tiếng Trung làm tham số (ví dụ: "澎湃新闻")
+2. Dựa trên danh sách nguồn tin tức đã cấu hình, chuyển đổi tên tiếng Trung thành ID tiếng Anh tương ứng (ví dụ: "thepaper")
+3. Sử dụng ID tiếng Anh để gọi API lấy dữ liệu tin tức
+4. Trả về nội dung tin tức cho người dùng
 
-## 注意事项
+## Lưu ý
 
-1. 配置的中文名称必须与 CHANNEL_MAP 中定义的名称完全一致
-2. 配置更改后需要重启服务或重新加载配置
-3. 如果配置的新闻源无效，插件会自动使用默认新闻源
-4. 多个新闻源之间使用英文分号(;)分隔，不要使用中文分号(；)
+1. Tên tiếng Trung được cấu hình phải khớp hoàn toàn với tên được định nghĩa trong CHANNEL_MAP
+2. Sau khi thay đổi cấu hình, cần khởi động lại dịch vụ hoặc tải lại cấu hình
+3. Nếu nguồn tin tức được cấu hình không hợp lệ, plugin sẽ tự động sử dụng nguồn tin tức mặc định
+4. Giữa nhiều nguồn tin tức phải phân tách bằng dấu chấm phẩy tiếng Anh (`;`), không sử dụng dấu chấm phẩy tiếng Trung (`；`)

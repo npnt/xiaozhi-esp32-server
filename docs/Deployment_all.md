@@ -1,46 +1,46 @@
-# 部署架构图
-![请参考-全模块安装架构图](../docs/images/deploy2.png)
-# 方式一：Docker运行全模块
-`0.8.2`版本开始，本项目发行的docker镜像只支持`x86架构`，如果需要在`arm64架构`的CPU上部署，可按照[这个教程](docker-build.md)在本机编译`arm64的镜像`。
+# Sơ đồ kiến trúc triển khai
+![Vui lòng tham khảo - Sơ đồ kiến trúc cài đặt toàn bộ module](../docs/images/deploy2.png)
+# Cách 1: Chạy toàn bộ module bằng Docker
+Từ phiên bản `0.8.2` trở đi, Docker image do dự án này phát hành chỉ hỗ trợ `kiến trúc x86`. Nếu cần triển khai trên CPU `kiến trúc arm64`, bạn có thể tự biên dịch `image arm64` trên máy cục bộ theo [hướng dẫn này](docker-build.md).
 
-## 1. 安装docker
+## 1. Cài đặt Docker
 
-如果您的电脑还没安装docker，可以按照这里的教程安装：[docker安装](https://www.runoob.com/docker/ubuntu-docker-install.html)
+Nếu máy tính của bạn chưa cài đặt Docker, bạn có thể cài đặt theo hướng dẫn tại đây: [Cài đặt Docker](https://www.runoob.com/docker/ubuntu-docker-install.html)
 
-docker 安装全模块有两种方式，你可以[使用懒人脚本](./Deployment_all.md#11-懒人脚本)（作者[@VanillaNahida](https://github.com/VanillaNahida)）  
-脚本会自动帮你下载所需的文件和配置文件，你也可以使用[手动部署](./Deployment_all.md#12-手动部署)从零搭建。
+Có hai cách cài đặt toàn bộ module bằng Docker: bạn có thể [sử dụng script tự động](./Deployment_all.md#11-script-tự-động) (tác giả [@VanillaNahida](https://github.com/VanillaNahida))  
+Script sẽ tự động tải xuống các tệp và tệp cấu hình cần thiết cho bạn, hoặc bạn cũng có thể sử dụng [triển khai thủ công](./Deployment_all.md#12-triển-khai-thủ-công) để dựng từ đầu.
 
 
 
-### 1.1 懒人脚本
-部署简便，可以参考[视频教程](https://www.bilibili.com/video/BV17bbvzHExd/) ，文字版教程如下：
+### 1.1 Script tự động
+Triển khai đơn giản và nhanh chóng, bạn có thể tham khảo [video hướng dẫn](https://www.bilibili.com/video/BV17bbvzHExd/), hướng dẫn dạng văn bản như sau:
 > [!NOTE]  
-> 暂且只支持Ubuntu服务器一键部署，其他系统未尝试，可能会有一些奇怪的bug
+> Tạm thời chỉ hỗ trợ triển khai một chạm trên máy chủ Ubuntu; các hệ điều hành khác chưa được thử nghiệm nên có thể phát sinh một số lỗi lạ
 
-使用SSH工具连接到服务器，以root权限执行如下脚本
+Sử dụng công cụ SSH để kết nối tới máy chủ và thực thi script sau với quyền root
 ```bash
 sudo bash -c "$(wget -qO- https://ghfast.top/https://raw.githubusercontent.com/xinnan-tech/xiaozhi-esp32-server/main/docker-setup.sh)"
 ```
 
-脚本会自动完成以下操作：
-> 1. 安装Docker
-> 2. 配置镜像源
-> 3. 下载/拉取镜像
-> 4. 下载语音识别模型文件
-> 5. 引导配置服务端
+Script sẽ tự động hoàn tất các thao tác sau:
+> 1. Cài đặt Docker
+> 2. Cấu hình nguồn image (mirror)
+> 3. Tải xuống / kéo (pull) image
+> 4. Tải xuống tệp mô hình nhận dạng giọng nói
+> 5. Hướng dẫn cấu hình phía server
 >
 
-执行完成后简单配置后，再参照[4. 运行程序](#4. 运行程序)和[5.重启xiaozhi-esp32-server](#5.重启xiaozhi-esp32-server)里提到的最重要的3件事情，完成3这三项配置后即可使用。
+Sau khi thực thi xong và cấu hình đơn giản, hãy tham khảo thêm 3 việc quan trọng nhất được đề cập ở mục [4. Chạy chương trình](#4-chạy-chương-trình) và [5. Khởi động lại xiaozhi-esp32-server](#5-khởi-động-lại-xiaozhi-esp32-server); hoàn thành 3 mục cấu hình đó là có thể sử dụng được.
 
-### 1.2 手动部署
+### 1.2 Triển khai thủ công
 
-#### 1.2.1 创建目录
+#### 1.2.1 Tạo thư mục
 
-安装完后，你需要为这个项目找一个安放配置文件的目录，例如我们可以新建一个文件夹叫`xiaozhi-server`。
+Sau khi cài đặt xong, bạn cần chọn một thư mục để lưu các tệp cấu hình cho dự án này, ví dụ chúng ta có thể tạo một thư mục mới tên là `xiaozhi-server`.
 
-创建好目录后，你需要在`xiaozhi-server`下面创建`data`文件夹和`models`文件夹，`models`下面还要再创建`SenseVoiceSmall`文件夹。
+Sau khi tạo xong thư mục, bạn cần tạo thư mục `data` và thư mục `models` bên dưới `xiaozhi-server`, đồng thời tạo thêm thư mục `SenseVoiceSmall` bên dưới `models`.
 
-最终目录结构如下所示：
+Cấu trúc thư mục cuối cùng như sau:
 
 ```
 xiaozhi-server
@@ -49,42 +49,41 @@ xiaozhi-server
      ├─ SenseVoiceSmall
 ```
 
-#### 1.2.2 下载语音识别模型文件
+#### 1.2.2 Tải xuống tệp mô hình nhận dạng giọng nói
 
-本项目语音识别模型，默认使用`SenseVoiceSmall`模型，进行语音转文字。因为模型较大，需要独立下载，下载后把`model.pt`
-文件放在`models/SenseVoiceSmall`
-目录下。下面两个下载路线任选一个。
+Mô hình nhận dạng giọng nói của dự án này mặc định sử dụng mô hình `SenseVoiceSmall` để chuyển giọng nói thành văn bản. Vì mô hình khá lớn nên cần tải riêng; sau khi tải xong, đặt tệp `model.pt`
+vào thư mục `models/SenseVoiceSmall`. Chọn một trong hai đường dẫn tải xuống dưới đây.
 
-- 线路一：阿里魔搭下载[SenseVoiceSmall](https://modelscope.cn/models/iic/SenseVoiceSmall/resolve/master/model.pt)
-- 线路二：百度网盘下载[SenseVoiceSmall](https://pan.baidu.com/share/init?surl=QlgM58FHhYv1tFnUT_A8Sg&pwd=qvna) 提取码:
+- Đường dẫn 1: Tải từ ModelScope (Alibaba) [SenseVoiceSmall](https://modelscope.cn/models/iic/SenseVoiceSmall/resolve/master/model.pt)
+- Đường dẫn 2: Tải từ Baidu Netdisk [SenseVoiceSmall](https://pan.baidu.com/share/init?surl=QlgM58FHhYv1tFnUT_A8Sg&pwd=qvna) Mã trích xuất:
   `qvna`
 
 
-#### 1.2.3 下载配置文件
+#### 1.2.3 Tải xuống tệp cấu hình
 
-你需要下载两个配置文件：`docker-compose_all.yaml` 和 `config_from_api.yaml`。需要从项目仓库下载这两个文件。
+Bạn cần tải xuống hai tệp cấu hình: `docker-compose_all.yaml` và `config_from_api.yaml`. Cần tải hai tệp này từ kho lưu trữ của dự án.
 
-##### 1.2.3.1 下载 docker-compose_all.yaml
+##### 1.2.3.1 Tải xuống docker-compose_all.yaml
 
-用浏览器打开[这个链接](../main/xiaozhi-server/docker-compose_all.yml)。
+Mở [liên kết này](../main/xiaozhi-server/docker-compose_all.yml) bằng trình duyệt.
 
-在页面的右侧找到名称为`RAW`按钮，在`RAW`按钮的旁边，找到下载的图标，点击下载按钮，下载`docker-compose_all.yml`文件。 把文件下载到你的
-`xiaozhi-server`中。
+Ở phía bên phải của trang, tìm nút có tên `RAW`, bên cạnh nút `RAW` có biểu tượng tải xuống, nhấp vào nút tải xuống để tải tệp `docker-compose_all.yml`. Lưu tệp vào thư mục
+`xiaozhi-server` của bạn.
 
-或者直接执行 `wget https://raw.githubusercontent.com/xinnan-tech/xiaozhi-esp32-server/refs/heads/main/main/xiaozhi-server/docker-compose_all.yml` 下载。
+Hoặc thực thi trực tiếp `wget https://raw.githubusercontent.com/xinnan-tech/xiaozhi-esp32-server/refs/heads/main/main/xiaozhi-server/docker-compose_all.yml` để tải xuống.
 
-下载完后，回到本教程继续往下。
+Sau khi tải xong, quay lại hướng dẫn này để tiếp tục.
 
-##### 1.2.3.2 下载 config_from_api.yaml
+##### 1.2.3.2 Tải xuống config_from_api.yaml
 
-用浏览器打开[这个链接](../main/xiaozhi-server/config_from_api.yaml)。
+Mở [liên kết này](../main/xiaozhi-server/config_from_api.yaml) bằng trình duyệt.
 
-在页面的右侧找到名称为`RAW`按钮，在`RAW`按钮的旁边，找到下载的图标，点击下载按钮，下载`config_from_api.yaml`文件。 把文件下载到你的
-`xiaozhi-server`下面的`data`文件夹中，然后把`config_from_api.yaml`文件重命名为`.config.yaml`。
+Ở phía bên phải của trang, tìm nút có tên `RAW`, bên cạnh nút `RAW` có biểu tượng tải xuống, nhấp vào nút tải xuống để tải tệp `config_from_api.yaml`. Lưu tệp vào thư mục `data` bên dưới
+`xiaozhi-server` của bạn, sau đó đổi tên tệp `config_from_api.yaml` thành `.config.yaml`.
 
-或者直接执行 `wget https://raw.githubusercontent.com/xinnan-tech/xiaozhi-esp32-server/refs/heads/main/main/xiaozhi-server/config_from_api.yaml` 下载保存。
+Hoặc thực thi trực tiếp `wget https://raw.githubusercontent.com/xinnan-tech/xiaozhi-esp32-server/refs/heads/main/main/xiaozhi-server/config_from_api.yaml` để tải xuống và lưu lại.
 
-下载完配置文件后，我们确认一下整个`xiaozhi-server`里面的文件如下所示：
+Sau khi tải xong các tệp cấu hình, hãy kiểm tra lại toàn bộ các tệp bên trong `xiaozhi-server` như sau:
 
 ```
 xiaozhi-server
@@ -96,14 +95,14 @@ xiaozhi-server
        ├─ model.pt
 ```
 
-如果你的文件目录结构也是上面的，就继续往下。如果不是，你就再仔细看看是不是漏操作了什么。
+Nếu cấu trúc thư mục tệp của bạn giống như trên, hãy tiếp tục bước tiếp theo. Nếu không, hãy kiểm tra kỹ lại xem bạn có bỏ sót thao tác nào không.
 
-## 2. 备份数据
+## 2. Sao lưu dữ liệu
 
-如果你之前已经成功运行智控台，如果上面保存有你的密钥信息，请先从智控台上拷贝重要数据下来。因为升级过程中，有可能会覆盖原来的数据。
+Nếu trước đó bạn đã chạy thành công Bảng điều khiển thông minh và có lưu thông tin khóa bí mật trên đó, vui lòng sao chép dữ liệu quan trọng từ Bảng điều khiển thông minh ra trước. Vì trong quá trình nâng cấp, dữ liệu cũ có thể bị ghi đè.
 
-## 3. 清除历史版本镜像和容器
-接下来打开命令行工具，使用`终端`或`命令行`工具 进入到你的`xiaozhi-server`，执行以下命令
+## 3. Xóa các image và container phiên bản cũ
+Tiếp theo mở công cụ dòng lệnh, sử dụng `Terminal` hoặc `Command Line` để đi tới thư mục `xiaozhi-server` của bạn và thực thi các lệnh sau
 
 ```
 docker compose -f docker-compose_all.yml down
@@ -124,20 +123,20 @@ docker rmi ghcr.nju.edu.cn/xinnan-tech/xiaozhi-esp32-server:server_latest
 docker rmi ghcr.nju.edu.cn/xinnan-tech/xiaozhi-esp32-server:web_latest
 ```
 
-## 4. 运行程序
-执行以下命令启动新版本容器
+## 4. Chạy chương trình
+Thực thi lệnh sau để khởi chạy các container phiên bản mới
 
 ```
 docker compose -f docker-compose_all.yml up -d
 ```
 
-执行完后，再执行以下命令，查看日志信息。
+Sau khi thực thi xong, chạy tiếp lệnh sau để xem thông tin log.
 
 ```
 docker logs -f xiaozhi-esp32-server-web
 ```
 
-当你看到输出日志时，说明你的`智控台`启动成功了。
+Khi bạn thấy log đầu ra như sau, điều đó có nghĩa là `Bảng điều khiển thông minh` của bạn đã khởi động thành công.
 
 ```
 2025-xx-xx 22:11:12.445 [main] INFO  c.a.d.s.b.a.DruidDataSourceAutoConfigure - Init DruidDataSource
@@ -145,123 +144,123 @@ docker logs -f xiaozhi-esp32-server-web
 http://localhost:8002/xiaozhi/doc.html
 ```
 
-请注意此刻仅是`智控台`能运行，如果8000端口`xiaozhi-esp32-server`报错，先不要理会。
+Lưu ý lúc này mới chỉ có `Bảng điều khiển thông minh` chạy được; nếu cổng 8000 của `xiaozhi-esp32-server` báo lỗi thì tạm thời đừng bận tâm.
 
-这时，你需要使用浏览器，打开`智控台`，链接：http://127.0.0.1:8002 ，注册第一个用户。第一个用户即是超级管理员，以后的用户都是普通用户。普通用户只能绑定设备和配置智能体;超级管理员可以进行模型管理、用户管理、参数配置等功能。
+Lúc này, bạn cần dùng trình duyệt mở `Bảng điều khiển thông minh`, liên kết: http://127.0.0.1:8002, đăng ký người dùng đầu tiên. Người dùng đầu tiên sẽ là Quản trị viên cấp cao (Super Admin), các người dùng về sau đều là người dùng thông thường. Người dùng thông thường chỉ có thể liên kết thiết bị và cấu hình AI Agent; Quản trị viên cấp cao có thể thực hiện quản lý mô hình, quản lý người dùng, cấu hình tham số và các chức năng khác.
 
-接下来要做三件重要的事情：
+Tiếp theo cần làm ba việc quan trọng:
 
-### 第一件重要的事情
+### Việc quan trọng thứ nhất
 
-使用超级管理员账号，登录智控台，在顶部菜单找到`参数管理`，找到列表中第一条数据，参数编码是`server.secret`，复制它到`参数值`。
+Sử dụng tài khoản Quản trị viên cấp cao để đăng nhập vào Bảng điều khiển thông minh, tìm mục `参数管理` (Quản lý tham số) trên thanh menu trên cùng, tìm dòng dữ liệu đầu tiên trong danh sách có mã tham số là `server.secret`, sao chép `参数值` (giá trị tham số) của nó.
 
-`server.secret`需要说明一下，这个`参数值`很重要，作用是让我们的`Server`端连接`manager-api`。`server.secret`是每次从零部署manager模块时，会自动随机生成的密钥。
+Cần giải thích thêm về `server.secret`: `giá trị tham số` này rất quan trọng, dùng để giúp phía `Server` của chúng ta kết nối với `manager-api`. `server.secret` là khóa bí mật được tạo ngẫu nhiên tự động mỗi lần triển khai mới module manager từ đầu.
 
-复制`参数值`后，打开`xiaozhi-server`下的`data`目录的`.config.yaml`文件。此刻你的配置文件内容应该是这样的：
+Sau khi sao chép `giá trị tham số`, mở tệp `.config.yaml` trong thư mục `data` dưới `xiaozhi-server`. Lúc này nội dung tệp cấu hình của bạn trông sẽ như sau:
 
 ```
 manager-api:
   url:  http://127.0.0.1:8002/xiaozhi
-  secret: 你的server.secret值
+  secret: giá trị server.secret của bạn
 ```
-1、把你刚才从`智控台`复制过来的`server.secret`的`参数值`复制到`.config.yaml`文件里的`secret`里。
+1. Sao chép `giá trị tham số` của `server.secret` mà bạn vừa lấy từ `Bảng điều khiển thông minh` dán vào trường `secret` trong tệp `.config.yaml`.
 
-2、因为你是docker部署，把`url`改成下面的`http://xiaozhi-esp32-server-web:8002/xiaozhi`
+2. Vì bạn triển khai bằng Docker, hãy sửa `url` thành `http://xiaozhi-esp32-server-web:8002/xiaozhi` như dưới đây
 
-3、因为你是docker部署，把`url`改成下面的`http://xiaozhi-esp32-server-web:8002/xiaozhi`
+3. Vì bạn triển khai bằng Docker, hãy sửa `url` thành `http://xiaozhi-esp32-server-web:8002/xiaozhi` như dưới đây
 
-4、因为你是docker部署，把`url`改成下面的`http://xiaozhi-esp32-server-web:8002/xiaozhi`
+4. Vì bạn triển khai bằng Docker, hãy sửa `url` thành `http://xiaozhi-esp32-server-web:8002/xiaozhi` như dưới đây
 
-类似这样的效果
+Kết quả sẽ tương tự như thế này
 ```
 manager-api:
   url: http://xiaozhi-esp32-server-web:8002/xiaozhi
   secret: 12345678-xxxx-xxxx-xxxx-123456789000
 ```
 
-保存好后，继续往下做第二件重要的事情
+Sau khi lưu lại, tiếp tục làm việc quan trọng thứ hai
 
-### 第二件重要的事情
+### Việc quan trọng thứ hai
 
-使用超级管理员账号，登录智控台，在顶部菜单找到`模型配置`，然后在左侧栏点击`大语言模型`，找到第一条数据`智谱AI`，点击`修改`按钮，
-弹出修改框后，将你注册到的`智谱AI`的密钥填写到`API密钥`中。然后点击保存。
+Sử dụng tài khoản Quản trị viên cấp cao để đăng nhập vào Bảng điều khiển thông minh, tìm mục `模型配置` (Cấu hình mô hình) trên thanh menu trên cùng, sau đó ở thanh bên trái nhấp vào `大语言模型` (Mô hình ngôn ngữ lớn), tìm dòng dữ liệu đầu tiên `智谱AI` (Zhipu AI), nhấp vào nút `修改` (Chỉnh sửa),
+khi hộp thoại chỉnh sửa bật lên, điền khóa `智谱AI` bạn đã đăng ký vào mục `API密钥` (API Key). Sau đó nhấn lưu.
 
-## 5.重启xiaozhi-esp32-server
+## 5. Khởi động lại xiaozhi-esp32-server
 
-接下来打开命令行工具，使用`终端`或`命令行`工具 输入
+Tiếp theo mở công cụ dòng lệnh, sử dụng `Terminal` hoặc `Command Line` và nhập
 ```
 docker restart xiaozhi-esp32-server
 docker logs -f xiaozhi-esp32-server
 ```
-如果你能看到，类似以下日志,则是Server启动成功的标志。
+Nếu bạn thấy log tương tự như sau, đó là dấu hiệu Server đã khởi động thành công.
 
 ```
-25-02-23 12:01:09[core.websocket_server] - INFO - Websocket地址是      ws://xxx.xx.xx.xx:8000/xiaozhi/v1/
-25-02-23 12:01:09[core.websocket_server] - INFO - =======上面的地址是websocket协议地址，请勿用浏览器访问=======
-25-02-23 12:01:09[core.websocket_server] - INFO - 如想测试websocket请启动digital-human模块，打开浏览器交互测试
+25-02-23 12:01:09[core.websocket_server] - INFO - Địa chỉ Websocket là      ws://xxx.xx.xx.xx:8000/xiaozhi/v1/
+25-02-23 12:01:09[core.websocket_server] - INFO - =======Địa chỉ trên là địa chỉ giao thức websocket, vui lòng không truy cập bằng trình duyệt=======
+25-02-23 12:01:09[core.websocket_server] - INFO - Nếu muốn kiểm thử websocket hãy khởi chạy module digital-human và mở trình duyệt để kiểm thử tương tác
 25-02-23 12:01:09[core.websocket_server] - INFO - =======================================================
 ```
 
-由于你是全模块部署，因此你有两个重要的接口需要写入到esp32中。
+Do bạn triển khai toàn bộ module nên có hai địa chỉ giao diện (endpoint) quan trọng cần ghi vào thiết bị esp32.
 
-OTA接口：
+Giao diện OTA:
 ```
-http://你宿主机局域网的ip:8002/xiaozhi/ota/
-```
-
-Websocket接口：
-```
-ws://你宿主机的ip:8000/xiaozhi/v1/
+http://IP mạng LAN máy chủ host của bạn:8002/xiaozhi/ota/
 ```
 
-### 第三件重要的事情
+Giao diện Websocket:
+```
+ws://IP máy chủ host của bạn:8000/xiaozhi/v1/
+```
 
-使用超级管理员账号，登录智控台，在顶部菜单找到`参数管理`，找到参数编码是`server.websocket`，输入你的`Websocket接口`。
+### Việc quan trọng thứ ba
 
-使用超级管理员账号，登录智控台，在顶部菜单找到`参数管理`，找到数编码是`server.ota`，输入你的`OTA接口`。
+Sử dụng tài khoản Quản trị viên cấp cao để đăng nhập vào Bảng điều khiển thông minh, tìm mục `参数管理` (Quản lý tham số) trên thanh menu trên cùng, tìm mã tham số `server.websocket`, nhập `Giao diện Websocket` của bạn vào.
 
-接下来，你就可以开始操作你的esp32设备了，你可以`自行编译esp32固件`也可以配置使用`虾哥编译好的1.6.1以上版本的固件`。两个任选一个
+Sử dụng tài khoản Quản trị viên cấp cao để đăng nhập vào Bảng điều khiển thông minh, tìm mục `参数管理` (Quản lý tham số) trên thanh menu trên cùng, tìm mã tham số `server.ota`, nhập `Giao diện OTA` của bạn vào.
 
-1、 [编译自己的esp32固件](firmware-build.md)了。
+Tiếp theo, bạn có thể bắt đầu thao tác với thiết bị esp32 của mình; bạn có thể `tự biên dịch firmware esp32` hoặc cấu hình sử dụng `firmware phiên bản 1.6.1 trở lên do Xia Ge biên dịch sẵn`. Chọn một trong hai:
 
-2、 [基于虾哥编译好的固件配置自定义服务器](firmware-setting.md)了。
+1. [Biên dịch firmware esp32 của riêng bạn](firmware-build.md).
+
+2. [Cấu hình máy chủ tùy chỉnh dựa trên firmware do Xia Ge biên dịch sẵn](firmware-setting.md).
 
 
-# 方式二：本地源码运行全模块
+# Cách 2: Chạy toàn bộ module bằng mã nguồn cục bộ
 
-## 1.安装MySQL数据库
+## 1. Cài đặt cơ sở dữ liệu MySQL
 
-如果本机已经安装了MySQL，可以直接在数据库中创建名为`xiaozhi_esp32_server`的数据库。
+Nếu máy cục bộ đã cài đặt sẵn MySQL, bạn có thể trực tiếp tạo cơ sở dữ liệu có tên `xiaozhi_esp32_server` trong cơ sở dữ liệu.
 
 ```sql
 CREATE DATABASE xiaozhi_esp32_server CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-如果还没有MySQL，你可以通过docker安装mysql
+Nếu chưa có MySQL, bạn có thể cài đặt MySQL thông qua Docker
 
 ```
 docker run --name xiaozhi-esp32-server-db -e MYSQL_ROOT_PASSWORD=123456 -p 3306:3306 -e MYSQL_DATABASE=xiaozhi_esp32_server -e MYSQL_INITDB_ARGS="--character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci" -e TZ=Asia/Shanghai -d mysql:latest
 ```
 
-## 2.安装redis
+## 2. Cài đặt Redis
 
-如果还没有Redis，你可以通过docker安装redis
+Nếu chưa có Redis, bạn có thể cài đặt Redis thông qua Docker
 
 ```
 docker run --name xiaozhi-esp32-server-redis -d -p 6379:6379 redis
 ```
 
-## 3.运行manager-api程序
+## 3. Chạy chương trình manager-api
 
-3.1 安装JDK21，设置JDK环境变量
+3.1 Cài đặt JDK21, thiết lập biến môi trường JDK
 
-3.2 安装Maven，设置Maven环境变量
+3.2 Cài đặt Maven, thiết lập biến môi trường Maven
 
-3.3 使用Vscode编程工具，安装好Java环境相关插件
+3.3 Sử dụng công cụ lập trình VSCode, cài đặt các plugin liên quan đến môi trường Java
 
-3.4 使用Vscode编程工具加载manager-api模块
+3.4 Sử dụng công cụ lập trình VSCode để mở module manager-api
 
-在`src/main/resources/application-dev.yml`中配置数据库连接信息
+Cấu hình thông tin kết nối cơ sở dữ liệu trong `src/main/resources/application-dev.yml`
 
 ```
 spring:
@@ -269,7 +268,7 @@ spring:
     username: root
     password: 123456
 ```
-在`src/main/resources/application-dev.yml`中配置Redis连接信息
+Cấu hình thông tin kết nối Redis trong `src/main/resources/application-dev.yml`
 ```
 spring:
     data:
@@ -280,17 +279,17 @@ spring:
         database: 0
 ```
 
-3.5 运行主程序
+3.5 Chạy chương trình chính
 
-本项目为SpringBoot项目，启动方式为：
-打开`Application.java`运行`Main`方法启动
+Dự án này là dự án SpringBoot, cách khởi chạy như sau:
+Mở `Application.java` và chạy phương thức `Main` để khởi động
 
 ```
-路径地址：
+Đường dẫn tệp:
 src/main/java/xiaozhi/AdminApplication.java
 ```
 
-当你看到输出日志时，说明你的`manager-api`启动成功了。
+Khi bạn thấy log đầu ra như sau, điều đó có nghĩa là `manager-api` của bạn đã khởi động thành công.
 
 ```
 2025-xx-xx 22:11:12.445 [main] INFO  c.a.d.s.b.a.DruidDataSourceAutoConfigure - Init DruidDataSource
@@ -298,48 +297,48 @@ src/main/java/xiaozhi/AdminApplication.java
 http://localhost:8002/xiaozhi/doc.html
 ```
 
-## 4.运行manager-web程序
+## 4. Chạy chương trình manager-web
 
-4.1 安装nodejs
+4.1 Cài đặt nodejs
 
-4.2 使用Vscode编程工具加载manager-web模块
+4.2 Sử dụng công cụ lập trình VSCode để mở module manager-web
 
-终端命令进入manager-web目录下
+Dùng lệnh terminal đi vào thư mục manager-web
 
 ```
 npm install
 ```
-然后启动
+Sau đó khởi chạy
 ```
 npm run serve
 ```
 
-请注意，如果你的manager-api的接口不在`http://localhost:8002`，请在开发时，修改
-`main/manager-web/.env.development`中的路径
+Lưu ý, nếu endpoint của manager-api của bạn không nằm ở `http://localhost:8002`, trong quá trình phát triển hãy sửa đường dẫn trong
+`main/manager-web/.env.development`
 
-运行成功后，你需要使用浏览器，打开`智控台`，链接：http://127.0.0.1:8001 ，注册第一个用户。第一个用户即是超级管理员，以后的用户都是普通用户。普通用户只能绑定设备和配置智能体;超级管理员可以进行模型管理、用户管理、参数配置等功能。
+Sau khi chạy thành công, bạn cần dùng trình duyệt mở `Bảng điều khiển thông minh`, liên kết: http://127.0.0.1:8001, đăng ký người dùng đầu tiên. Người dùng đầu tiên sẽ là Quản trị viên cấp cao (Super Admin), các người dùng về sau đều là người dùng thông thường. Người dùng thông thường chỉ có thể liên kết thiết bị và cấu hình AI Agent; Quản trị viên cấp cao có thể thực hiện quản lý mô hình, quản lý người dùng, cấu hình tham số và các chức năng khác.
 
 
-重要：注册成功后，使用超级管理员账号，登录智控台，在顶部菜单找到`模型配置`，然后在左侧栏点击`大语言模型`，找到第一条数据`智谱AI`，点击`修改`按钮，
-弹出修改框后，将你注册到的`智谱AI`的密钥填写到`API密钥`中。然后点击保存。
+Quan trọng: Sau khi đăng ký thành công, sử dụng tài khoản Quản trị viên cấp cao để đăng nhập vào Bảng điều khiển thông minh, tìm mục `模型配置` (Cấu hình mô hình) trên thanh menu trên cùng, sau đó ở thanh bên trái nhấp vào `大语言模型` (Mô hình ngôn ngữ lớn), tìm dòng dữ liệu đầu tiên `智谱AI` (Zhipu AI), nhấp vào nút `修改` (Chỉnh sửa),
+khi hộp thoại chỉnh sửa bật lên, điền khóa `智谱AI` bạn đã đăng ký vào mục `API密钥` (API Key). Sau đó nhấn lưu.
 
-重要：注册成功后，使用超级管理员账号，登录智控台，在顶部菜单找到`模型配置`，然后在左侧栏点击`大语言模型`，找到第一条数据`智谱AI`，点击`修改`按钮，
-弹出修改框后，将你注册到的`智谱AI`的密钥填写到`API密钥`中。然后点击保存。
+Quan trọng: Sau khi đăng ký thành công, sử dụng tài khoản Quản trị viên cấp cao để đăng nhập vào Bảng điều khiển thông minh, tìm mục `模型配置` (Cấu hình mô hình) trên thanh menu trên cùng, sau đó ở thanh bên trái nhấp vào `大语言模型` (Mô hình ngôn ngữ lớn), tìm dòng dữ liệu đầu tiên `智谱AI` (Zhipu AI), nhấp vào nút `修改` (Chỉnh sửa),
+khi hộp thoại chỉnh sửa bật lên, điền khóa `智谱AI` bạn đã đăng ký vào mục `API密钥` (API Key). Sau đó nhấn lưu.
 
-重要：注册成功后，使用超级管理员账号，登录智控台，在顶部菜单找到`模型配置`，然后在左侧栏点击`大语言模型`，找到第一条数据`智谱AI`，点击`修改`按钮，
-弹出修改框后，将你注册到的`智谱AI`的密钥填写到`API密钥`中。然后点击保存。
+Quan trọng: Sau khi đăng ký thành công, sử dụng tài khoản Quản trị viên cấp cao để đăng nhập vào Bảng điều khiển thông minh, tìm mục `模型配置` (Cấu hình mô hình) trên thanh menu trên cùng, sau đó ở thanh bên trái nhấp vào `大语言模型` (Mô hình ngôn ngữ lớn), tìm dòng dữ liệu đầu tiên `智谱AI` (Zhipu AI), nhấp vào nút `修改` (Chỉnh sửa),
+khi hộp thoại chỉnh sửa bật lên, điền khóa `智谱AI` bạn đã đăng ký vào mục `API密钥` (API Key). Sau đó nhấn lưu.
 
-## 5.安装Python环境
+## 5. Cài đặt môi trường Python
 
-本项目使用`conda`管理依赖环境。如果不方便安装`conda`，需要根据实际的操作系统安装好`libopus`和`ffmpeg`。
-如果确定使用`conda`，则安装好后，开始执行以下命令。
+Dự án này sử dụng `conda` để quản lý môi trường phụ thuộc. Nếu không tiện cài đặt `conda`, bạn cần cài đặt sẵn `libopus` và `ffmpeg` tùy theo hệ điều hành thực tế.
+Nếu chọn sử dụng `conda`, sau khi cài đặt xong hãy bắt đầu thực thi các lệnh sau.
 
-重要提示！windows 用户，可以通过安装`Anaconda`来管理环境。安装好`Anaconda`后，在`开始`那里搜索`anaconda`相关的关键词，
-找到`Anaconda Prompt`，使用管理员身份运行它。如下图。
+Lưu ý quan trọng! Người dùng Windows có thể cài đặt `Anaconda` để quản lý môi trường. Sau khi cài đặt xong `Anaconda`, tìm kiếm từ khóa liên quan đến `anaconda` trong menu `Start`,
+tìm `Anaconda Prompt` và chạy nó với quyền Quản trị viên (Run as administrator). Như hình dưới đây.
 
 ![conda_prompt](./images/conda_env_1.png)
 
-运行之后，如果你能看到命令行窗口前面有一个(base)字样，说明你成功进入了`conda`环境。那么你就可以执行以下命令了。
+Sau khi chạy, nếu bạn thấy dòng chữ `(base)` ở đầu cửa sổ dòng lệnh, điều đó có nghĩa là bạn đã vào môi trường `conda` thành công. Khi đó bạn có thể thực thi các lệnh sau.
 
 ![conda_env](./images/conda_env_2.png)
 
@@ -348,7 +347,7 @@ conda remove -n xiaozhi-esp32-server --all -y
 conda create -n xiaozhi-esp32-server python=3.10 -y
 conda activate xiaozhi-esp32-server
 
-# 添加清华源通道
+# Thêm kênh nguồn Tsinghua
 conda config --add channels https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main
 conda config --add channels https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/free
 conda config --add channels https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud/conda-forge
@@ -356,137 +355,136 @@ conda config --add channels https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud/
 conda install libopus -y
 conda install ffmpeg -y
 
-# 在 Linux 环境下进行部署时,如出现类似缺失 libiconv.so.2 动态库的报错 请通过以下命令进行安装
+# Khi triển khai trên môi trường Linux, nếu gặp lỗi thiếu thư viện động như libiconv.so.2, vui lòng cài đặt bằng lệnh sau
 conda install libiconv -y
 ```
 
-请注意，以上命令，不是一股脑执行就成功的，你需要一步步执行，每一步执行完后，都检查一下输出的日志，查看是否成功。
+Lưu ý, các lệnh trên không phải cứ chạy một loạt là thành công ngay, bạn cần thực thi từng bước một; sau mỗi bước, hãy kiểm tra log đầu ra để xem đã thành công hay chưa.
 
-## 6.安装本项目依赖
+## 6. Cài đặt các gói phụ thuộc của dự án
 
-你先要下载本项目源码，源码可以通过`git clone`命令下载，如果你不熟悉`git clone`命令。
+Trước tiên bạn cần tải mã nguồn của dự án này, mã nguồn có thể tải bằng lệnh `git clone`. Nếu bạn chưa quen với lệnh `git clone`,
 
-你可以用浏览器打开这个地址`https://github.com/xinnan-tech/xiaozhi-esp32-server.git`
+bạn có thể mở địa chỉ này bằng trình duyệt `https://github.com/xinnan-tech/xiaozhi-esp32-server.git`
 
-打开完，找到页面中一个绿色的按钮，写着`Code`的按钮，点开它，然后你就看到`Download ZIP`的按钮。
+Sau khi mở trang, tìm nút màu xanh lá cây có chữ `Code`, nhấp vào đó, bạn sẽ thấy nút `Download ZIP`.
 
-点击它，下载本项目源码压缩包。下载到你电脑后，解压它，此时它的名字可能叫`xiaozhi-esp32-server-main`
-你需要把它重命名成`xiaozhi-esp32-server`，在这个文件里，进入到`main`文件夹，再进入到`xiaozhi-server`，好了请记住这个目录`xiaozhi-server`。
+Nhấp vào đó để tải gói nén mã nguồn của dự án. Sau khi tải về máy tính, giải nén nó; lúc này tên thư mục có thể là `xiaozhi-esp32-server-main`.
+Bạn cần đổi tên nó thành `xiaozhi-esp32-server`, bên trong thư mục này, đi vào thư mục `main`, rồi đi vào `xiaozhi-server`. Hãy ghi nhớ đường dẫn thư mục `xiaozhi-server` này.
 
 ```
-# 继续使用conda环境
+# Tiếp tục sử dụng môi trường conda
 conda activate xiaozhi-esp32-server
-# 进入到你的项目根目录，再进入main/xiaozhi-server
+# Đi tới thư mục gốc dự án của bạn, sau đó vào main/xiaozhi-server
 cd main/xiaozhi-server
 pip config set global.index-url https://mirrors.aliyun.com/pypi/simple/
 pip install -r requirements.txt
 ```
 
-### 7.下载语音识别模型文件
+### 7. Tải xuống tệp mô hình nhận dạng giọng nói
 
-本项目语音识别模型，默认使用`SenseVoiceSmall`模型，进行语音转文字。因为模型较大，需要独立下载，下载后把`model.pt`
-文件放在`models/SenseVoiceSmall`
-目录下。下面两个下载路线任选一个。
+Mô hình nhận dạng giọng nói của dự án này mặc định sử dụng mô hình `SenseVoiceSmall` để chuyển giọng nói thành văn bản. Vì mô hình khá lớn nên cần tải riêng; sau khi tải xong, đặt tệp `model.pt`
+vào thư mục `models/SenseVoiceSmall`. Chọn một trong hai đường dẫn tải xuống dưới đây.
 
-- 线路一：阿里魔搭下载[SenseVoiceSmall](https://modelscope.cn/models/iic/SenseVoiceSmall/resolve/master/model.pt)
-- 线路二：百度网盘下载[SenseVoiceSmall](https://pan.baidu.com/share/init?surl=QlgM58FHhYv1tFnUT_A8Sg&pwd=qvna) 提取码:
+- Đường dẫn 1: Tải từ ModelScope (Alibaba) [SenseVoiceSmall](https://modelscope.cn/models/iic/SenseVoiceSmall/resolve/master/model.pt)
+- Đường dẫn 2: Tải từ Baidu Netdisk [SenseVoiceSmall](https://pan.baidu.com/share/init?surl=QlgM58FHhYv1tFnUT_A8Sg&pwd=qvna) Mã trích xuất:
   `qvna`
 
-## 8.配置项目文件
+## 8. Cấu hình tệp dự án
 
-使用超级管理员账号，登录智控台 ，在顶部菜单找到`参数管理`，找到列表中第一条数据，参数编码是`server.secret`，复制它到`参数值`。
+Sử dụng tài khoản Quản trị viên cấp cao để đăng nhập vào Bảng điều khiển thông minh, tìm mục `参数管理` (Quản lý tham số) trên thanh menu trên cùng, tìm dòng dữ liệu đầu tiên trong danh sách có mã tham số là `server.secret`, sao chép `参数值` (giá trị tham số) của nó.
 
-`server.secret`需要说明一下，这个`参数值`很重要，作用是让我们的`Server`端连接`manager-api`。`server.secret`是每次从零部署manager模块时，会自动随机生成的密钥。
+Cần giải thích thêm về `server.secret`: `giá trị tham số` này rất quan trọng, dùng để giúp phía `Server` của chúng ta kết nối với `manager-api`. `server.secret` là khóa bí mật được tạo ngẫu nhiên tự động mỗi lần triển khai mới module manager từ đầu.
 
-如果你的`xiaozhi-server`目录没有`data`，你需要创建`data`目录。
-如果你的`data`下面没有`.config.yaml`文件，你可以把`xiaozhi-server`目录下的`config_from_api.yaml`文件复制到`data`，并重命名为`.config.yaml`
+Nếu thư mục `xiaozhi-server` của bạn chưa có `data`, bạn cần tạo thư mục `data`.
+Nếu bên dưới `data` chưa có tệp `.config.yaml`, bạn có thể sao chép tệp `config_from_api.yaml` trong thư mục `xiaozhi-server` vào `data`, và đổi tên thành `.config.yaml`.
 
-复制`参数值`后，打开`xiaozhi-server`下的`data`目录的`.config.yaml`文件。此刻你的配置文件内容应该是这样的：
+Sau khi sao chép `giá trị tham số`, mở tệp `.config.yaml` trong thư mục `data` dưới `xiaozhi-server`. Lúc này nội dung tệp cấu hình của bạn trông sẽ như sau:
 
 ```
 manager-api:
   url: http://127.0.0.1:8002/xiaozhi
-  secret: 你的server.secret值
+  secret: giá trị server.secret của bạn
 ```
 
-把你刚才从`智控台`复制过来的`server.secret`的`参数值`复制到`.config.yaml`文件里的`secret`里。
+Sao chép `giá trị tham số` của `server.secret` mà bạn vừa lấy từ `Bảng điều khiển thông minh` dán vào trường `secret` trong tệp `.config.yaml`.
 
-类似这样的效果
+Kết quả sẽ tương tự như thế này
 ```
 manager-api:
   url: http://127.0.0.1:8002/xiaozhi
   secret: 12345678-xxxx-xxxx-xxxx-123456789000
 ```
 
-## 9.运行项目
+## 9. Chạy dự án
 
 ```
-# 确保在xiaozhi-server目录下执行
+# Đảm bảo thực thi trong thư mục xiaozhi-server
 conda activate xiaozhi-esp32-server
 python app.py
 ```
 
-如果你能看到，类似以下日志,则是本项目服务启动成功的标志。
+Nếu bạn thấy log tương tự như sau, đó là dấu hiệu dịch vụ của dự án đã khởi động thành công.
 
 ```
 25-02-23 12:01:09[core.websocket_server] - INFO - Server is running at ws://xxx.xx.xx.xx:8000/xiaozhi/v1/
-25-02-23 12:01:09[core.websocket_server] - INFO - =======上面的地址是websocket协议地址，请勿用浏览器访问=======
-25-02-23 12:01:09[core.websocket_server] - INFO - 如想测试websocket请启动digital-human模块，打开浏览器交互测试
+25-02-23 12:01:09[core.websocket_server] - INFO - =======Địa chỉ trên là địa chỉ giao thức websocket, vui lòng không truy cập bằng trình duyệt=======
+25-02-23 12:01:09[core.websocket_server] - INFO - Nếu muốn kiểm thử websocket hãy khởi chạy module digital-human và mở trình duyệt để kiểm thử tương tác
 25-02-23 12:01:09[core.websocket_server] - INFO - =======================================================
 ```
 
-由于你是全模块部署，因此你有两个重要的接口。
+Do bạn triển khai toàn bộ module nên có hai địa chỉ giao diện (endpoint) quan trọng.
 
-OTA接口：
+Giao diện OTA:
 ```
-http://你电脑局域网的ip:8002/xiaozhi/ota/
-```
-
-Websocket接口：
-```
-ws://你电脑局域网的ip:8000/xiaozhi/v1/
+http://IP mạng LAN máy tính của bạn:8002/xiaozhi/ota/
 ```
 
-请你务必把以上两个接口地址写入到智控台中：他们将会影响websocket地址发放和自动升级功能。
+Giao diện Websocket:
+```
+ws://IP mạng LAN máy tính của bạn:8000/xiaozhi/v1/
+```
 
-1、使用超级管理员账号，登录智控台，在顶部菜单找到`参数管理`，找到参数编码是`server.websocket`，输入你的`Websocket接口`。
+Vui lòng nhất thiết ghi hai địa chỉ giao diện trên vào Bảng điều khiển thông minh: chúng sẽ ảnh hưởng đến việc cấp phát địa chỉ websocket và tính năng tự động nâng cấp.
 
-2、使用超级管理员账号，登录智控台，在顶部菜单找到`参数管理`，找到数编码是`server.ota`，输入你的`OTA接口`。
+1. Sử dụng tài khoản Quản trị viên cấp cao để đăng nhập vào Bảng điều khiển thông minh, tìm mục `参数管理` (Quản lý tham số) trên thanh menu trên cùng, tìm mã tham số `server.websocket`, nhập `Giao diện Websocket` của bạn vào.
+
+2. Sử dụng tài khoản Quản trị viên cấp cao để đăng nhập vào Bảng điều khiển thông minh, tìm mục `参数管理` (Quản lý tham số) trên thanh menu trên cùng, tìm mã tham số `server.ota`, nhập `Giao diện OTA` của bạn vào.
 
 
-接下来，你就可以开始操作你的esp32设备了，你可以`自行编译esp32固件`也可以配置使用`虾哥编译好的1.6.1以上版本的固件`。两个任选一个
+Tiếp theo, bạn có thể bắt đầu thao tác với thiết bị esp32 của mình; bạn có thể `tự biên dịch firmware esp32` hoặc cấu hình sử dụng `firmware phiên bản 1.6.1 trở lên do Xia Ge biên dịch sẵn`. Chọn một trong hai:
 
-1、 [编译自己的esp32固件](firmware-build.md)了。
+1. [Biên dịch firmware esp32 của riêng bạn](firmware-build.md).
 
-2、 [基于虾哥编译好的固件配置自定义服务器](firmware-setting.md)了。
+2. [Cấu hình máy chủ tùy chỉnh dựa trên firmware do Xia Ge biên dịch sẵn](firmware-setting.md).
 
-# 常见问题
-以下是一些常见问题，供参考：
+# Câu hỏi thường gặp
+Dưới đây là một số câu hỏi thường gặp để tham khảo:
 
-1、[为什么我说的话，小智识别出来很多韩文、日文、英文](./FAQ.md)<br/>
-2、[为什么会出现“TTS 任务出错 文件不存在”？](./FAQ.md)<br/>
-3、[TTS 经常失败，经常超时](./FAQ.md)<br/>
-4、[使用Wifi能连接自建服务器，但是4G模式却接不上](./FAQ.md)<br/>
-5、[如何提高小智对话响应速度？](./FAQ.md)<br/>
-6、[我说话很慢，停顿时小智老是抢话](./FAQ.md)<br/>
-## 部署相关教程
-1、[如何自动拉取本项目最新代码自动编译和启动](./dev-ops-integration.md)<br/>
-2、[如何部署MQTT网关开启MQTT+UDP协议](./mqtt-gateway-integration.md)<br/>
-3、[如何与Nginx集成](https://github.com/xinnan-tech/xiaozhi-esp32-server/issues/791)<br/>
-## 拓展相关教程
-1、[如何开启手机号码注册智控台](./ali-sms-integration.md)<br/>
-2、[如何集成HomeAssistant实现智能家居控制](./homeassistant-integration.md)<br/>
-3、[如何开启视觉模型实现拍照识物](./mcp-vision-integration.md)<br/>
-4、[如何部署MCP接入点](./mcp-endpoint-enable.md)<br/>
-5、[如何接入MCP接入点](./mcp-endpoint-integration.md)<br/>
-6、[如何开启声纹识别](./voiceprint-integration.md)<br/>
-7、[新闻插件源配置指南](./newsnow_plugin_config.md)<br/>
-8、[天气插件使用指南](./weather-integration.md)<br/>
-## 语音克隆、本地语音部署相关教程
-1、[如何在智控台克隆音色](./huoshan-streamTTS-voice-cloning.md)<br/>
-2、[如何部署集成index-tts本地语音](./index-stream-integration.md)<br/>
-3、[如何部署集成fish-speech本地语音](./fish-speech-integration.md)<br/>
-4、[如何部署集成PaddleSpeech本地语音](./paddlespeech-deploy.md)<br/>
-## 性能测试教程
-1、[各组件速度测试指南](./performance_tester.md)<br/>
-2、[定期公开测试结果](https://github.com/xinnan-tech/xiaozhi-performance-research)<br/>
+1. [Tại sao những gì tôi nói lại bị Tiểu Trí nhận dạng ra rất nhiều tiếng Hàn, tiếng Nhật, tiếng Anh](./FAQ.md)<br/>
+2. [Tại sao xuất hiện lỗi "TTS 任务出错 文件不存在" (Lỗi tác vụ TTS: Tệp không tồn tại)?](./FAQ.md)<br/>
+3. [TTS thường xuyên thất bại, thường xuyên quá thời gian chờ (timeout)](./FAQ.md)<br/>
+4. [Dùng Wifi kết nối được máy chủ tự dựng, nhưng chế độ 4G lại không kết nối được](./FAQ.md)<br/>
+5. [Làm thế nào để tăng tốc độ phản hồi hội thoại của Tiểu Trí?](./FAQ.md)<br/>
+6. [Tôi nói rất chậm, khi ngắt quãng Tiểu Trí cứ hay nói chen vào](./FAQ.md)<br/>
+## Hướng dẫn liên quan đến triển khai
+1. [Cách tự động kéo mã nguồn mới nhất của dự án, tự động biên dịch và khởi chạy](./dev-ops-integration.md)<br/>
+2. [Cách triển khai cổng MQTT để bật giao thức MQTT+UDP](./mqtt-gateway-integration.md)<br/>
+3. [Cách tích hợp với Nginx](https://github.com/xinnan-tech/xiaozhi-esp32-server/issues/791)<br/>
+## Hướng dẫn liên quan đến mở rộng
+1. [Cách bật đăng ký Bảng điều khiển thông minh bằng số điện thoại](./ali-sms-integration.md)<br/>
+2. [Cách tích hợp HomeAssistant để điều khiển nhà thông minh](./homeassistant-integration.md)<br/>
+3. [Cách bật mô hình thị giác để chụp ảnh nhận diện vật thể](./mcp-vision-integration.md)<br/>
+4. [Cách triển khai điểm truy cập MCP](./mcp-endpoint-enable.md)<br/>
+5. [Cách kết nối vào điểm truy cập MCP](./mcp-endpoint-integration.md)<br/>
+6. [Cách bật nhận dạng vân âm (voiceprint)](./voiceprint-integration.md)<br/>
+7. [Hướng dẫn cấu hình nguồn plugin tin tức](./newsnow_plugin_config.md)<br/>
+8. [Hướng dẫn sử dụng plugin thời tiết](./weather-integration.md)<br/>
+## Hướng dẫn liên quan đến nhân bản giọng nói và triển khai giọng nói cục bộ
+1. [Cách nhân bản âm sắc trên Bảng điều khiển thông minh](./huoshan-streamTTS-voice-cloning.md)<br/>
+2. [Cách triển khai và tích hợp giọng nói cục bộ index-tts](./index-stream-integration.md)<br/>
+3. [Cách triển khai và tích hợp giọng nói cục bộ fish-speech](./fish-speech-integration.md)<br/>
+4. [Cách triển khai và tích hợp giọng nói cục bộ PaddleSpeech](./paddlespeech-deploy.md)<br/>
+## Hướng dẫn kiểm thử hiệu năng
+1. [Hướng dẫn kiểm thử tốc độ từng thành phần](./performance_tester.md)<br/>
+2. [Kết quả kiểm thử được công bố định kỳ](https://github.com/xinnan-tech/xiaozhi-performance-research)<br/>

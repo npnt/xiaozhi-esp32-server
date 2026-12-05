@@ -1,186 +1,186 @@
-# 小智ESP32-开源服务端与HomeAssistant集成指南
+# Hướng dẫn tích hợp máy chủ mã nguồn mở XiaoZhi ESP32 với HomeAssistant
 
 [TOC]
 
 -----
 
-## 简介
+## Giới thiệu
 
-本文档将指导您如何将ESP32设备与HomeAssistant进行集成。
+Tài liệu này sẽ hướng dẫn bạn cách tích hợp thiết bị ESP32 với HomeAssistant.
 
-## 前提条件
+## Điều kiện tiên quyết
 
-- 已安装并配置好`HomeAssistant`
-- 本次我选择的模型是：免费的ChatGLM，它支持functioncall函数调用
+- Đã cài đặt và cấu hình sẵn `HomeAssistant`
+- Mô hình tôi lựa chọn trong hướng dẫn này là: ChatGLM miễn phí, có hỗ trợ gọi hàm (functioncall)
 
-## 开始前的操作（必要）
+## Các thao tác trước khi bắt đầu (Bắt buộc)
 
-### 1. 获取HA的网络网络地址信息
+### 1. Lấy thông tin địa chỉ mạng của HA
 
-请访问你Home Assistant的网络地址，例如，我的HA的地址是192.168.4.7，端口则是默认的8123，则在浏览器打开
+Hãy truy cập địa chỉ mạng Home Assistant của bạn. Ví dụ, địa chỉ HA của tôi là 192.168.4.7 và cổng mặc định là 8123, hãy mở trên trình duyệt:
 
 ```
 http://192.168.4.7:8123
 ```
 
-> 手动查询 HA 的 IP 地址方法**（仅限小智esp32-server和HA部署在同一个网络设备[例如同一个wifi]下）**：
+> Cách tra cứu thủ công địa chỉ IP của HA **(chỉ áp dụng khi xiaozhi-esp32-server và HA được triển khai trong cùng một thiết bị mạng [ví dụ: cùng một mạng Wi-Fi])**:
 >
-> 1. 进入 Home Assistant（前端）。
+> 1. Truy cập vào Home Assistant (giao diện web).
 >
-> 2. 点击左下角 **设置（Settings）** → **系统（System）** → **网络（Network）**。
+> 2. Nhấp vào **Cài đặt (Settings)** ở góc dưới bên trái → **Hệ thống (System)** → **Mạng (Network)**.
 >
-> 3. 滑到最底部`Home Assistant 网址(Home Assistant website)`区域，在`本地网络(local network)`中，点击`眼睛`按钮，可以看到当前使用的 IP 地址（如 `192.168.1.10`）和网络接口。点击`复制连接(copy link)`可以直接复制。
+> 3. Cuộn xuống dưới cùng tới khu vực `Home Assistant website (Home Assistant 网址)`, trong mục `local network (本地网络)`, nhấp vào nút `con mắt` để xem địa chỉ IP đang sử dụng (như `192.168.1.10`) và giao diện mạng. Nhấp `copy link (复制连接)` để sao chép trực tiếp.
 >
 >    ![image-20250504051716417](images/image-ha-integration-01.png)
 
-或，您已经设置了直接可以访问的Home Assistant的OAuth地址，您也可以在浏览器内直接访问
+Hoặc nếu bạn đã thiết lập địa chỉ OAuth có thể truy cập trực tiếp cho Home Assistant, bạn cũng có thể truy cập thẳng trong trình duyệt:
 
 ```
 http://homeassistant.local:8123
 ```
 
-### 2. 登录`Home Assistant`拿到开发密钥
+### 2. Đăng nhập `Home Assistant` để lấy khóa phát triển
 
-登录`HomeAssistant`，点击`左下角头像 -> 个人`，切换`安全`导航栏，划到底部`长期访问令牌`生成api_key，并复制保存，后续的方法都需要使用这个api key且仅出现一次（小tips: 您可以保存生成的二维码图像，后续可以扫描二维码再此提取api key）。
+Đăng nhập `HomeAssistant`, nhấp vào `Ảnh đại diện ở góc dưới bên trái -> Hồ sơ cá nhân`, chuyển sang tab điều hướng `Bảo mật (Security)`, cuộn xuống cuối mục `Mã thông báo truy cập dài hạn (Long-Lived Access Tokens)` để tạo `api_key`, sau đó sao chép và lưu lại. Các phương pháp tiếp theo đều cần sử dụng API key này và nó chỉ xuất hiện một lần duy nhất (mẹo nhỏ: bạn có thể lưu lại hình ảnh mã QR được tạo ra để sau này quét mã QR lấy lại API key).
 
-## 方法1：小智社区共建的HA调用功能
+## Phương pháp 1: Tính năng gọi HA do cộng đồng XiaoZhi cùng xây dựng
 
-### 功能描述
+### Mô tả tính năng
 
-- 如您后续需要增加新的设备，该方法需要手动重启`xiaozhi-esp32-server服务端`以此更新设备信息**（重要**）。
+- Nếu sau này bạn cần thêm thiết bị mới, phương pháp này yêu cầu phải khởi động lại thủ công `máy chủ xiaozhi-esp32-server` để cập nhật thông tin thiết bị **(Quan trọng)**.
 
-- 需要您确保已经在HomeAssistant中集成`Xiaomi Home`，并将米家的设备导入进`HomeAssistant`。
+- Cần đảm bảo bạn đã tích hợp `Xiaomi Home` trong HomeAssistant và đã nhập các thiết bị Mijia vào `HomeAssistant`.
 
-- 需要您确保`xiaozhi-esp32-server智控台`能正常使用。
+- Cần đảm bảo `Bảng điều khiển thông minh xiaozhi-esp32-server` hoạt động bình thường.
 
-- 我的`xiaozhi-esp32-server智控台`和`HomeAssistant`部署在同一台机器的另一个端口，版本是`0.3.10`
+- `Bảng điều khiển thông minh xiaozhi-esp32-server` và `HomeAssistant` của tôi được triển khai trên cùng một máy ở một cổng khác, phiên bản là `0.3.10`
 
   ```
   http://192.168.4.7:8002
   ```
 
 
-### 配置步骤
+### Các bước cấu hình
 
-#### 1. 登录`HomeAssistant`整理需要控制的设备清单
+#### 1. Đăng nhập `HomeAssistant` và tổng hợp danh sách thiết bị cần điều khiển
 
-登录`HomeAssistant`，点击`左下角的设置`，然后进入`设备与服务`，再点击顶部的`实体`。
+Đăng nhập `HomeAssistant`, nhấp vào `Cài đặt (Settings)` ở góc dưới bên trái, sau đó vào `Thiết bị & Dịch vụ (Devices & Services)`, rồi nhấp vào `Thực thể (Entities)` ở phía trên.
 
-然后在实体中搜索你相关控制的开关，结果出来后，在列表中，点击其中一个结果，这是会出现一个开关的界面。
+Tiếp theo, tìm kiếm công tắc bạn cần điều khiển trong mục Thực thể. Sau khi kết quả hiện ra, trong danh sách hãy nhấp vào một kết quả, lúc này giao diện công tắc sẽ xuất hiện.
 
-在开关的界面，我们尝试点击开关，看看是否会随着我们的点击开/关。如果能操作，说明是正常联网的。
+Trên giao diện công tắc, hãy thử nhấp vào công tắc để xem thiết bị có bật/tắt theo thao tác nhấp của chúng ta hay không. Nếu điều khiển được thì chứng tỏ thiết bị đang kết nối mạng bình thường.
 
-接着在开关面板找到设置按钮，点击后，可以查看这个开关的`实体标识符`。
+Sau đó, trên bảng điều khiển công tắc, tìm nút cài đặt; sau khi nhấp vào, bạn có thể xem `Mã định danh thực thể` của công tắc này.
 
-我们打开一个记事本，按照这样格式整理一条数据：
+Chúng ta mở một trình soạn thảo Notepad và sắp xếp một dòng dữ liệu theo định dạng như sau:
 
-位置+英文逗号+设备名称+英文逗号+`实体标识符`+英文分号
+Vị trí + dấu phẩy tiếng Anh + Tên thiết bị + dấu phẩy tiếng Anh + `Mã định danh thực thể` + dấu chấm phẩy tiếng Anh
 
-例如，我在公司，我有一个玩具灯，他的标识符是switch.cuco_cn_460494544_cp1_on_p_2_1，那么就这个写这一条数据
+Ví dụ, tôi ở công ty và có một chiếc đèn đồ chơi, mã định danh của nó là switch.cuco_cn_460494544_cp1_on_p_2_1, vậy dòng dữ liệu sẽ viết như sau:
 
 ```
 公司,玩具灯,switch.cuco_cn_460494544_cp1_on_p_2_1;
 ```
 
-当然最后我可能要操作两个灯，我的最终的结果是：
+Tất nhiên, cuối cùng có thể tôi cần điều khiển hai chiếc đèn, kết quả cuối cùng của tôi sẽ là:
 
 ```
 公司,玩具灯,switch.cuco_cn_460494544_cp1_on_p_2_1;
 公司,台灯,switch.iot_cn_831898993_socn1_on_p_2_1;
 ```
 
-这段字符，我们称为“设备清单字符”需要保存好，等一下有用。
+Đoạn ký tự này được chúng ta gọi là "Chuỗi danh sách thiết bị", cần lưu lại cẩn thận để dùng ở bước sau.
 
-#### 2. 登录`智控台`
+#### 2. Đăng nhập `Bảng điều khiển thông minh`
 
 ![image-20250504051716417](images/image-ha-integration-06.png)
 
-使用管理员账号，登录`智控台`。在`智能体管理`，找到你的智能体，再点击`配置角色`。
+Sử dụng tài khoản quản trị viên để đăng nhập `Bảng điều khiển thông minh` (智控台). Trong mục `智能体管理` (Quản lý Agent), tìm Agent của bạn rồi nhấp vào `配置角色` (Cấu hình vai trò).
 
-将意图识别设置成`外挂的大模型意图识别`或`大模型自主函数调用`。这时你会看到右侧有一个`编辑功能`。点击`编辑功能`按钮，会弹出`功能管理`的框。
+Đặt chế độ nhận diện ý định thành `外挂的大模型意图识别` (Nhận diện ý định bằng LLM gắn ngoài) hoặc `大模型自主函数调用` (LLM tự chủ gọi hàm). Lúc này bạn sẽ thấy nút `编辑功能` (Chỉnh sửa tính năng) ở bên phải. Nhấp vào nút `编辑功能`, hộp thoại `功能管理` (Quản lý tính năng) sẽ bật lên.
 
-在`功能管理`的框里，你需要勾选`HomeAssistant设备状态查询`和`HomeAssistant设备状态修改`。
+Trong hộp thoại `功能管理`, bạn cần tích chọn `HomeAssistant设备状态查询` (Truy vấn trạng thái thiết bị HomeAssistant) và `HomeAssistant设备状态修改` (Thay đổi trạng thái thiết bị HomeAssistant).
 
-勾选后，在`已选功能`点击`HomeAssistant设备状态查询`，然后在`参数配置`里配置你的`HomeAssistant`地址、密钥、设备清单字符。
+Sau khi tích chọn, trong mục `已选功能` (Tính năng đã chọn), nhấp vào `HomeAssistant设备状态查询`, rồi trong phần `参数配置` (Cấu hình tham số) hãy cấu hình địa chỉ `HomeAssistant`, khóa API và chuỗi danh sách thiết bị của bạn.
 
-编辑好后，点击`保存配置`，这时`功能管理`的框会隐藏，这时你再点击保存智能体配置。
+Sau khi chỉnh sửa xong, nhấp vào `保存配置` (Lưu cấu hình), lúc này hộp thoại `功能管理` sẽ ẩn đi, bạn nhấp tiếp vào lưu cấu hình Agent.
 
-保存成功后，即可唤醒设备操作。
+Sau khi lưu thành công, bạn có thể đánh thức thiết bị để thao tác.
 
-#### 3. 唤醒设备进行控制
+#### 3. Đánh thức thiết bị để điều khiển
 
-尝试和esp32说，“打开XXX灯”
+Thử nói với ESP32: "Bật đèn XXX"
 
-## 方法2：小智将Home Assistant的语音助手作为LLM工具
+## Phương pháp 2: XiaoZhi sử dụng trợ lý giọng nói của Home Assistant làm công cụ LLM
 
-### 功能描述
+### Mô tả tính năng
 
-- 该方法有一个比较严重的缺点——**该方法无法使用小智开源生态的function_call插件功能的能力**，因为使用Home Assistant作为小智的LLM工具会将意图识别能力转让给Home Assistant。但是**这个方法是能体验到原生的Home Assistant操作功能，且小智的聊天能力不变**。如实在介意可以使用同样是Home Assistant支持的[方法3](##方法3：使用Home Assistant的MCP服务（推荐）)，能够最大程度体验到Home Assistant的功能。
+- Phương pháp này có một nhược điểm khá nghiêm trọng — **phương pháp này không thể sử dụng tính năng plugin function_call của hệ sinh thái mã nguồn mở XiaoZhi**, vì việc sử dụng Home Assistant làm công cụ LLM cho XiaoZhi sẽ chuyển giao khả năng nhận diện ý định cho Home Assistant. Tuy nhiên, **phương pháp này cho phép trải nghiệm các tính năng thao tác nguyên bản của Home Assistant mà khả năng trò chuyện của XiaoZhi vẫn giữ nguyên**. Nếu thực sự thấy bất tiện, bạn có thể sử dụng [Phương pháp 3](##Phương pháp 3: Sử dụng dịch vụ MCP của Home Assistant (Khuyến nghị)) cũng được Home Assistant hỗ trợ để trải nghiệm tối đa các tính năng của Home Assistant.
 
-### 配置步骤：
+### Các bước cấu hình:
 
-#### 1. 配置Home Assistant的大模型语音助手。
+#### 1. Cấu hình trợ lý giọng nói LLM của Home Assistant.
 
-**需要您提前配置好Home Assistant的语音助手或大模型工具。**
+**Bạn cần cấu hình sẵn trợ lý giọng nói hoặc công cụ mô hình lớn (LLM) trên Home Assistant.**
 
-#### 2. 获取Home Assistant的语言助手的Agent ID.
+#### 2. Lấy Agent ID của trợ lý giọng nói trên Home Assistant.
 
-1. 进入Home Assistant页面内。左侧点击`开发者助手`。
-2. 在打开的`开发者助手`内，点击`动作`选项卡（如图示操作1），在页面内的选项栏`动作`中，找到或输入`conversation.process（对话-处理）`并选择`对话（conversation）: 处理`（如图示操作2）。
+1. Truy cập vào trang Home Assistant. Nhấp vào `Công cụ nhà phát triển (Developer Tools)` ở bên trái.
+2. Trong giao diện `Công cụ nhà phát triển` vừa mở, nhấp vào tab `Hành động (Actions)` (như thao tác 1 trong hình), trong thanh tùy chọn `Hành động` trên trang, tìm hoặc nhập `conversation.process` và chọn `Conversation: Process` (như thao tác 2 trong hình).
 
 ![image-20250504043539343](images/image-ha-integration-02.png)
 
-3. 在页面内勾选`代理(agent)`选项，在变成常亮的`对话代理(conversation agent)`内选择您步骤一配置好的语音助手名称，如图示，我这边配置好的是`ZhipuAi`并选择。
+3. Trên trang, tích chọn tùy chọn `Agent` (`代理(agent)`), trong mục `Conversation agent` (`对话代理`) vừa chuyển sang trạng thái sáng, chọn tên trợ lý giọng nói bạn đã cấu hình ở Bước 1; như trong hình, tôi đã cấu hình sẵn là `ZhipuAi` và chọn nó.
 
 ![image-20250504043854760](images/image-ha-integration-03.png)
 
-4. 选中后，点击表单左下方的`进入YAML模式`。
+4. Sau khi chọn xong, nhấp vào `Chuyển sang chế độ YAML (Go to YAML mode)` ở góc dưới bên trái biểu mẫu.
 
 ![image-20250504043951126](images/image-ha-integration-04.png)
 
-5. 复制其中的agent-id的值，例如图示中我的是`01JP2DYMBDF7F4ZA2DMCF2AGX2`(仅供参考)。
+5. Sao chép giá trị của `agent-id` trong đó, ví dụ trong hình minh họa của tôi là `01JP2DYMBDF7F4ZA2DMCF2AGX2` (chỉ mang tính tham khảo).
 
 ![image-20250504044046466](images/image-ha-integration-05.png)
 
-6. 切换到小智开源服务端`xiaozhi-esp32-server`的`config.yaml`文件内，在LLM配置中，找到Home Assistant，设置您的Home Assistant的网络地址，Api key和刚刚查询到的agent_id。
-7. 修改`config.yaml`文件内的`selected_module`属性的`LLM`为`HomeAssistant`，`Intent`为`nointent`。
-8. 重启小智开源服务端`xiaozhi-esp32-server`即可正常使用。
+6. Chuyển sang tệp `config.yaml` của máy chủ mã nguồn mở `xiaozhi-esp32-server`, trong phần cấu hình LLM, tìm Home Assistant, thiết lập địa chỉ mạng Home Assistant, API key và `agent_id` vừa tra cứu được.
+7. Sửa thuộc tính `selected_module` trong tệp `config.yaml`: đặt `LLM` thành `HomeAssistant` và `Intent` thành `nointent`.
+8. Khởi động lại máy chủ mã nguồn mở `xiaozhi-esp32-server` để sử dụng bình thường.
 
-## 方法3：使用Home Assistant的MCP服务（推荐）
+## Phương pháp 3: Sử dụng dịch vụ MCP của Home Assistant (Khuyến nghị)
 
-### 功能描述
+### Mô tả tính năng
 
-- 需要您提前在Home Assistant内集成并安装好HA集成——[Model Context Protocol Server](https://www.home-assistant.io/integrations/mcp_server/)。
+- Bạn cần tích hợp và cài đặt sẵn tích hợp HA trong Home Assistant — [Model Context Protocol Server](https://www.home-assistant.io/integrations/mcp_server/).
 
-- 这个方法与方法2都是HA官方提供的解决方法，与方法2不同的是，您可以正常使用小智开源服务端`xiaozhi-esp32-server`的开源共建的插件，同时允许您随意使用任何一个支持function_call功能的LLM大模型。
+- Phương pháp này và Phương pháp 2 đều là giải pháp chính thức do HA cung cấp; điểm khác với Phương pháp 2 là bạn có thể sử dụng bình thường các plugin cộng đồng mã nguồn mở của máy chủ `xiaozhi-esp32-server`, đồng thời cho phép bạn tùy ý sử dụng bất kỳ mô hình LLM lớn nào hỗ trợ tính năng `function_call`.
 
-### 配置步骤
+### Các bước cấu hình
 
-#### 1. 安装Home Assistant的MCP服务集成。
+#### 1. Cài đặt tích hợp dịch vụ MCP của Home Assistant.
 
-集成官方网址——[Model Context Protocol Server](https://www.home-assistant.io/integrations/mcp_server/)。。
+Trang web chính thức của tích hợp — [Model Context Protocol Server](https://www.home-assistant.io/integrations/mcp_server/).
 
-或跟随以下手动操作。
+Hoặc làm theo các thao tác thủ công dưới đây.
 
-> - 前往Home Assistant页面的**[设置 > 设备和服务（Settings > Devices & Services.）](https://my.home-assistant.io/redirect/integrations)**。
+> - Truy cập trang **[Cài đặt > Thiết bị và dịch vụ (Settings > Devices & Services.)](https://my.home-assistant.io/redirect/integrations)** trên Home Assistant.
 >
-> - 在右下角，选择 **[添加集成（Add Integration）](https://my.home-assistant.io/redirect/config_flow_start?domain=mcp_server)**按钮。
+> - Ở góc dưới bên phải, chọn nút **[Thêm tích hợp (Add Integration)](https://my.home-assistant.io/redirect/config_flow_start?domain=mcp_server)**.
 >
-> - 从列表中选择**模型上下文协议服务器（Model Context Protocol Server）**。
+> - Chọn **Model Context Protocol Server** từ danh sách.
 >
-> - 按照屏幕上的说明完成设置。
+> - Làm theo hướng dẫn trên màn hình để hoàn tất thiết lập.
 
-#### 2. 配置小智开源服务端MCP配置信息
-
-
-进入`data`目录，找到`.mcp_server_settings.json`文件。
-
-如果你的`data`目录下没有`.mcp_server_settings.json`文件，
-- 请把在`xiaozhi-server`文件夹根目录的`mcp_server_settings.json`文件复制到`data`目录下，并重命名为`.mcp_server_settings.json`
-- 或[下载这个文件](https://github.com/xinnan-tech/xiaozhi-esp32-server/blob/main/main/xiaozhi-server/mcp_server_settings.json)，下载到`data`目录下，并重命名为`.mcp_server_settings.json`
+#### 2. Cấu hình thông tin cấu hình MCP cho máy chủ mã nguồn mở XiaoZhi
 
 
-修改`"mcpServers"`里的这部分的内容：
+Vào thư mục `data`, tìm tệp `.mcp_server_settings.json`.
+
+Nếu thư mục `data` của bạn không có tệp `.mcp_server_settings.json`:
+- Hãy sao chép tệp `mcp_server_settings.json` nằm ở thư mục gốc `xiaozhi-server` vào thư mục `data` và đổi tên thành `.mcp_server_settings.json`
+- Hoặc [tải tệp này xuống](https://github.com/xinnan-tech/xiaozhi-esp32-server/blob/main/main/xiaozhi-server/mcp_server_settings.json) vào thư mục `data` và đổi tên thành `.mcp_server_settings.json`
+
+
+Chỉnh sửa phần nội dung này bên trong `"mcpServers"`:
 
 ```json
 "Home Assistant": {
@@ -194,14 +194,14 @@ http://homeassistant.local:8123
 },
 ```
 
-注意：
+Lưu ý:
 
-1. **替换配置：**
-   - 替换`args`内的`YOUR_HA_HOST`为您的HA服务地址，如果你的服务地址已经包含了https/http字样（例如`http://192.168.1.101:8123`)，则只需要填入`192.168.1.101:8123`即可。
-   - 将`env`内`API_ACCESS_TOKEN`的`YOUR_API_ACCESS_TOKEN`替换成您之前获取到的开发密钥api key。
-2. **如果你添加配置是在`"mcpServers"`的括号内后续没有新的`mcpServers`的配置时，需要把最后的逗号`,`移除**，否则可能会解析失败。
+1. **Thay thế cấu hình:**
+   - Thay thế `YOUR_HA_HOST` trong `args` bằng địa chỉ dịch vụ HA của bạn; nếu địa chỉ dịch vụ của bạn đã bao gồm chuỗi `https`/`http` (ví dụ `http://192.168.1.101:8123`), bạn chỉ cần điền `192.168.1.101:8123` là được.
+   - Thay thế `YOUR_API_ACCESS_TOKEN` của `API_ACCESS_TOKEN` trong `env` bằng khóa phát triển `api key` bạn đã lấy ở bước trước.
+2. **Nếu cấu hình bạn thêm vào nằm trong dấu ngoặc của `"mcpServers"` và phía sau không còn cấu hình `mcpServers` nào mới nữa, bạn cần xóa dấu phẩy `,` ở cuối**, nếu không quá trình phân tích cú pháp có thể bị lỗi.
 
-**最后效果参考以下（参考如下）**：
+**Kết quả cuối cùng tham khảo như sau**:
 
 ```json
  "mcpServers": {
@@ -217,10 +217,10 @@ http://homeassistant.local:8123
   }
 ```
 
-#### 3. 配置小智开源服务端的系统配置
+#### 3. Cấu hình hệ thống cho máy chủ mã nguồn mở XiaoZhi
 
-1. **选择任意一款支持function_call的LLM大模型作为小智的LLM聊天助手（但不要选择Home Assistant作为LLM工具）**，本次我选择的模型是：免费的ChatGLM，它支持functioncall函数调用，但部分时候调用不太稳定，如果像追求稳定建议把LLM设置成：DoubaoLLM，使用的具体model_name是：doubao-1-5-pro-32k-250115。
+1. **Chọn bất kỳ một mô hình LLM nào hỗ trợ `function_call` làm trợ lý trò chuyện LLM cho XiaoZhi (nhưng không chọn Home Assistant làm công cụ LLM)**. Trong hướng dẫn này tôi chọn mô hình ChatGLM miễn phí có hỗ trợ gọi hàm `functioncall`, tuy nhiên đôi khi việc gọi hàm chưa thật ổn định; nếu muốn ưu tiên sự ổn định, khuyến nghị đặt LLM thành: `DoubaoLLM`, với `model_name` cụ thể sử dụng là: `doubao-1-5-pro-32k-250115`.
 
-2. 切换到小智开源服务端`xiaozhi-esp32-server`的`config.yaml`文件内，设置您的LLM大模型配置，并且将`selected_module`配置的`Intent`调整为`function_call`。
+2. Chuyển sang tệp `config.yaml` của máy chủ mã nguồn mở `xiaozhi-esp32-server`, thiết lập cấu hình mô hình LLM của bạn và điều chỉnh `Intent` trong cấu hình `selected_module` thành `function_call`.
 
-3. 重启小智开源服务端`xiaozhi-esp32-server`即可正常使用。
+3. Khởi động lại máy chủ mã nguồn mở `xiaozhi-esp32-server` để sử dụng bình thường.

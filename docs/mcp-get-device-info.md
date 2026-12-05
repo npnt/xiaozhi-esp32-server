@@ -1,40 +1,40 @@
-# MCP 方法如何获取设备信息
+# Cách lấy thông tin thiết bị bằng phương thức MCP
 
-本教程将指导你如何使用MCP方法获取设备信息。
+Hướng dẫn này sẽ chỉ dẫn bạn cách sử dụng phương thức MCP để lấy thông tin thiết bị.
 
-第一步：自定义你的`agent-base-prompt.txt`文件
+Bước 1: Tùy chỉnh tệp `agent-base-prompt.txt` của bạn
 
-把xiaozhi-server目录的`agent-base-prompt.txt`文件内容复制到你的`data`目录下，并重命名为`.agent-base-prompt.txt`。
+Sao chép nội dung tệp `agent-base-prompt.txt` trong thư mục xiaozhi-server vào thư mục `data` của bạn và đổi tên thành `.agent-base-prompt.txt`.
 
-第二步：修改`data/.agent-base-prompt.txt`文件，找到`<context>`标签，在标签内容中添加以下代码内容：
+Bước 2: Chỉnh sửa tệp `data/.agent-base-prompt.txt`, tìm thẻ `<context>` và thêm đoạn mã sau vào nội dung bên trong thẻ:
 ```
-- **设备ID：** {{device_id}}
+- **ID thiết bị:** {{device_id}}
 ```
 
-添加完成后，你的`data/.agent-base-prompt.txt`文件的`<context>`标签内容大致如下：
+Sau khi thêm xong, nội dung thẻ `<context>` trong tệp `data/.agent-base-prompt.txt` của bạn sẽ trông tương tự như sau:
 ```
 <context>
-【重要！以下信息已实时提供，无需调用工具查询，请直接使用：】
-- **设备ID：** {{device_id}}
-- **当前时间：** {{current_time}}
-- **今天日期：** {{today_date}} ({{today_weekday}})
-- **今天农历：** {{lunar_date}}
-- **用户所在城市：** {{local_address}}
-- **当地未来7天天气：** {{weather_info}}
+【Quan trọng! Các thông tin dưới đây đã được cung cấp theo thời gian thực, không cần gọi công cụ để tra cứu, hãy sử dụng trực tiếp:】
+- **ID thiết bị:** {{device_id}}
+- **Thời gian hiện tại:** {{current_time}}
+- **Ngày hôm nay:** {{today_date}} ({{today_weekday}})
+- **Âm lịch hôm nay:** {{lunar_date}}
+- **Thành phố của người dùng:** {{local_address}}
+- **Thời tiết địa phương 7 ngày tới:** {{weather_info}}
 </context>
 ```
 
-第三步：修改`data/.config.yaml`文件，找到`agent-base-prompt`配置，修改前内容如下：
+Bước 3: Chỉnh sửa tệp `data/.config.yaml`, tìm cấu hình `agent-base-prompt`, nội dung trước khi sửa như sau:
 ```
 prompt_template: agent-base-prompt.txt
 ```
-修改成
+Sửa thành
 ```
 prompt_template: data/.agent-base-prompt.txt
 ```
 
-第四步：重启你的xiaozhi-server服务。
+Bước 4: Khởi động lại dịch vụ xiaozhi-server của bạn.
 
-第五步：在你的mcp方法增加名称为`device_id`,类型为`string`,描述为`设备ID`的参数。
+Bước 5: Trong phương thức MCP của bạn, thêm tham số có tên là `device_id`, kiểu là `string`, mô tả là `ID thiết bị`.
 
-第六步：重新唤醒小智，让他调用mcp方法，查看你的mcp方法是否可以获取`设备ID`。
+Bước 6: Đánh thức lại Xiaozhi, yêu cầu gọi phương thức MCP và kiểm tra xem phương thức MCP của bạn có lấy được `ID thiết bị` hay không.

@@ -1,126 +1,124 @@
-# MCP 接入点部署使用指南
+# Hướng dẫn triển khai và sử dụng điểm truy cập MCP
 
-本教程包含3个部分
-- 1、如何部署MCP接入点这个服务
-- 2、全模块部署时，怎么配置MCP接入点
-- 3、单模块部署时，怎么配置MCP接入点
+Hướng dẫn này gồm 3 phần
+- 1. Cách triển khai dịch vụ điểm truy cập MCP
+- 2. Cách cấu hình điểm truy cập MCP khi triển khai toàn bộ mô-đun
+- 3. Cách cấu hình điểm truy cập MCP khi triển khai đơn mô-đun
 
-# 1、如何部署MCP接入点这个服务
+# 1. Cách triển khai dịch vụ điểm truy cập MCP
 
-## 第一步，下载mcp接入点项目源码
+## Bước 1: Tải mã nguồn dự án điểm truy cập MCP
 
-浏览器打开[mcp接入点项目地址](https://github.com/xinnan-tech/mcp-endpoint-server)
+Mở trình duyệt và truy cập [địa chỉ dự án điểm truy cập MCP](https://github.com/xinnan-tech/mcp-endpoint-server)
 
-打开完，找到页面中一个绿色的按钮，写着`Code`的按钮，点开它，然后你就看到`Download ZIP`的按钮。
+Sau khi mở trang, tìm nút màu xanh lá có chữ `Code`, nhấp vào đó, bạn sẽ thấy nút `Download ZIP`.
 
-点击它，下载本项目源码压缩包。下载到你电脑后，解压它，此时它的名字可能叫`mcp-endpoint-server-main`
-你需要把它重命名成`mcp-endpoint-server`。
+Nhấp vào nút đó để tải tệp nén mã nguồn dự án. Sau khi tải về máy tính và giải nén, thư mục lúc này có thể có tên là `mcp-endpoint-server-main`, bạn cần đổi tên thành `mcp-endpoint-server`.
 
-## 第二步，启动程序
-这个项目是一个很简单的项目，建议使用docker运行。不过如果你不想使用docker运行，你可以参考[这个页面](https://github.com/xinnan-tech/mcp-endpoint-server/blob/main/README_dev.md)使用源码运行。以下是docker运行的方法
+## Bước 2: Khởi động chương trình
+Đây là một dự án rất đơn giản, khuyến nghị chạy bằng docker. Tuy nhiên, nếu không muốn sử dụng docker, bạn có thể tham khảo [trang này](https://github.com/xinnan-tech/mcp-endpoint-server/blob/main/README_dev.md) để chạy bằng mã nguồn. Dưới đây là hướng dẫn chạy bằng docker
 
 ```
-# 进入本项目源码根目录
+# Truy cập thư mục gốc mã nguồn của dự án
 cd mcp-endpoint-server
 
-# 清除缓存
+# Xóa bộ nhớ đệm (cache)
 docker compose -f docker-compose.yml down
 docker stop mcp-endpoint-server
 docker rm mcp-endpoint-server
 docker rmi ghcr.nju.edu.cn/xinnan-tech/mcp-endpoint-server:latest
 
-# 启动docker容器
+# Khởi động container docker
 docker compose -f docker-compose.yml up -d
-# 查看日志
+# Xem nhật ký (log)
 docker logs -f mcp-endpoint-server
 ```
 
-此时，日志里会输出类似以下的日志
+Lúc này, log sẽ xuất ra nội dung tương tự như sau
 ```
-250705 INFO-=====下面的地址分别是智控台/单模块MCP接入点地址====
-250705 INFO-智控台MCP参数配置: http://172.22.0.2:8004/mcp_endpoint/health?key=abc
-250705 INFO-单模块部署MCP接入点: ws://172.22.0.2:8004/mcp_endpoint/mcp/?token=def
-250705 INFO-=====请根据具体部署选择使用，请勿泄露给任何人======
-```
-
-请你把两个接口地址复制出来：
-
-由于你是docker部署，切不可直接使用上面的地址！
-
-由于你是docker部署，切不可直接使用上面的地址！
-
-由于你是docker部署，切不可直接使用上面的地址！
-
-你先把地址复制出来，放在一个草稿里，你要知道你的电脑的局域网ip是什么，例如我的电脑局域网ip是`192.168.1.25`，那么
-原来我的接口地址
-```
-智控台MCP参数配置: http://172.22.0.2:8004/mcp_endpoint/health?key=abc
-单模块部署MCP接入点: ws://172.22.0.2:8004/mcp_endpoint/mcp/?token=def
-```
-就要改成
-```
-智控台MCP参数配置: http://192.168.1.25:8004/mcp_endpoint/health?key=abc
-单模块部署MCP接入点: ws://192.168.1.25:8004/mcp_endpoint/mcp/?token=def
+250705 INFO-=====Các địa chỉ dưới đây lần lượt là địa chỉ điểm truy cập MCP cho Bảng điều khiển thông minh/Đơn mô-đun====
+250705 INFO-Cấu hình tham số MCP bảng điều khiển thông minh: http://172.22.0.2:8004/mcp_endpoint/health?key=abc
+250705 INFO-Điểm truy cập MCP triển khai đơn mô-đun: ws://172.22.0.2:8004/mcp_endpoint/mcp/?token=def
+250705 INFO-=====Vui lòng chọn sử dụng theo mô hình triển khai cụ thể, không tiết lộ cho bất kỳ ai======
 ```
 
-改好后，请使用浏览器直接访问`智控台MCP参数配置`。当浏览器出现类似这样的代码，说明是成功了。
+Hãy sao chép hai địa chỉ API này ra:
+
+Do bạn triển khai bằng docker, tuyệt đối không được sử dụng trực tiếp các địa chỉ trên!
+
+Do bạn triển khai bằng docker, tuyệt đối không được sử dụng trực tiếp các địa chỉ trên!
+
+Do bạn triển khai bằng docker, tuyệt đối không được sử dụng trực tiếp các địa chỉ trên!
+
+Trước tiên hãy sao chép các địa chỉ đó ra bản nháp, bạn cần biết IP mạng nội bộ (LAN) của máy tính mình là gì, ví dụ IP LAN máy tính của tôi là `192.168.1.25`, khi đó
+hai địa chỉ API ban đầu của tôi là
+```
+Cấu hình tham số MCP bảng điều khiển thông minh: http://172.22.0.2:8004/mcp_endpoint/health?key=abc
+Điểm truy cập MCP triển khai đơn mô-đun: ws://172.22.0.2:8004/mcp_endpoint/mcp/?token=def
+```
+sẽ phải đổi thành
+```
+Cấu hình tham số MCP bảng điều khiển thông minh: http://192.168.1.25:8004/mcp_endpoint/health?key=abc
+Điểm truy cập MCP triển khai đơn mô-đun: ws://192.168.1.25:8004/mcp_endpoint/mcp/?token=def
+```
+
+Sau khi sửa xong, hãy dùng trình duyệt truy cập trực tiếp vào `Cấu hình tham số MCP bảng điều khiển thông minh`. Khi trình duyệt hiển thị đoạn mã tương tự như sau, nghĩa là đã thành công.
 ```
 {"result":{"status":"success","connections":{"tool_connections":0,"robot_connections":0,"total_connections":0}},"error":null,"id":null,"jsonrpc":"2.0"}
 ```
 
-请你保留好上面两个`接口地址`，下一步要用到。
+Hãy lưu lại hai `địa chỉ API` ở trên để sử dụng ở bước tiếp theo.
 
-# 2、全模块部署时，怎么配置MCP接入点
-首先，你要开启MCP接入点功能。在智控台，点击顶部`参数字典`，在下拉菜单中，点击`系统功能配置`页面。在页面上勾选`MCP接入点`，点击`保存配置`。在`角色配置`页面，点击`编辑功能`按钮，即可看到`mcp接入点`功能。
+# 2. Cách cấu hình điểm truy cập MCP khi triển khai toàn bộ mô-đun
+Trước tiên, bạn cần bật tính năng điểm truy cập MCP. Trong Bảng điều khiển thông minh, nhấp vào `Từ điển tham số` ở thanh trên cùng, trong menu thả xuống, nhấp vào trang `Cấu hình chức năng hệ thống`. Trên trang này, tích chọn `Điểm truy cập MCP`, sau đó nhấp `Lưu cấu hình`. Tại trang `Cấu hình vai trò`, nhấp nút `Chỉnh sửa chức năng` là sẽ thấy tính năng `điểm truy cập mcp`.
 
-如果你是全模块部署，使用管理员账号，登录智控台，点击顶部`参数字典`，选择`参数管理`功能。
+Nếu bạn triển khai toàn bộ mô-đun, hãy dùng tài khoản quản trị viên đăng nhập vào Bảng điều khiển thông minh, nhấp vào `Từ điển tham số` ở phía trên và chọn chức năng `Quản lý tham số`.
 
-然后搜索参数`server.mcp_endpoint`，此时，它的值应该是`null`值。
-点击修改按钮，把上一步得来的`智控台MCP参数配置`粘贴到`参数值`里。然后保存。
+Sau đó tìm kiếm tham số `server.mcp_endpoint`, lúc này giá trị của nó phải là `null`.
+Nhấp vào nút chỉnh sửa, dán `Cấu hình tham số MCP bảng điều khiển thông minh` lấy được ở bước trước vào mục `Giá trị tham số`. Sau đó lưu lại.
 
-如果能保存成功，说明一切顺利，你可以去智能体查看效果了。如果不成功，说明智控台无法访问mcp接入点，很大概率是网络防火墙，或者没有填写正确的局域网ip。
+Nếu lưu thành công, nghĩa là mọi thứ đã suôn sẻ, bạn có thể vào mục Agent (智能体) để kiểm tra kết quả. Nếu không thành công, nghĩa là Bảng điều khiển thông minh không thể truy cập vào điểm truy cập MCP, khả năng cao là do tường lửa mạng hoặc chưa điền đúng IP mạng LAN.
 
-# 3、单模块部署时，怎么配置MCP接入点
+# 3. Cách cấu hình điểm truy cập MCP khi triển khai đơn mô-đun
 
-如果你是单模块部署，找到你的配置文件`data/.config.yaml`。
-在配置文件搜索`mcp_endpoint`，如果没有找到，你就增加`mcp_endpoint`配置。类似我是就是这样
+Nếu bạn triển khai đơn mô-đun, hãy tìm tệp cấu hình `data/.config.yaml` của bạn.
+Tìm kiếm `mcp_endpoint` trong tệp cấu hình, nếu không thấy thì hãy thêm cấu hình `mcp_endpoint`. Tương tự như cấu hình của tôi dưới đây
 ```
 server:
-  websocket: ws://你的ip或者域名:端口号/xiaozhi/v1/
+  websocket: ws://ip_hoặc_tên_miền_của_bạn:cổng/xiaozhi/v1/
   http_port: 8002
 log:
   log_level: INFO
 
-# 此处可能还更多配置..
+# Tại đây có thể còn nhiều cấu hình khác..
 
-mcp_endpoint: 你的接入点websocket地址
+mcp_endpoint: địa_chỉ_websocket_điểm_truy_cập_của_bạn
 ```
-这时，请你把`如何部署MCP接入点这个服务`中得到的`单模块部署MCP接入点` 粘贴到 `mcp_endpoint`中。类似这样
+Lúc này, hãy dán `Điểm truy cập MCP triển khai đơn mô-đun` thu được ở phần `Cách triển khai dịch vụ điểm truy cập MCP` vào `mcp_endpoint`. Tương tự như sau
 
 ```
 server:
-  websocket: ws://你的ip或者域名:端口号/xiaozhi/v1/
+  websocket: ws://ip_hoặc_tên_miền_của_bạn:cổng/xiaozhi/v1/
   http_port: 8002
 log:
   log_level: INFO
 
-# 此处可能还更多配置
+# Tại đây có thể còn nhiều cấu hình khác
 
 mcp_endpoint: ws://192.168.1.25:8004/mcp_endpoint/mcp/?token=def
 ```
 
-配置好后，启动单模块会输出如下的日志。
+Sau khi cấu hình xong, khi khởi động đơn mô-đun sẽ xuất ra log như sau.
 ```
-250705[__main__]-INFO-初始化组件: vad成功 SileroVAD
-250705[__main__]-INFO-初始化组件: asr成功 FunASRServer
-250705[__main__]-INFO-OTA接口是          http://192.168.1.25:8002/xiaozhi/ota/
-250705[__main__]-INFO-视觉分析接口是     http://192.168.1.25:8002/mcp/vision/explain
-250705[__main__]-INFO-mcp接入点是        ws://192.168.1.25:8004/mcp_endpoint/mcp/?token=abc
-250705[__main__]-INFO-Websocket地址是    ws://192.168.1.25:8000/xiaozhi/v1/
-250705[__main__]-INFO-=======上面的地址是websocket协议地址，请勿用浏览器访问=======
-250705[__main__]-INFO-如想测试websocket请启动digital-human模块，打开浏览器交互测试
+250705[__main__]-INFO-Khởi tạo thành phần: vad thành công SileroVAD
+250705[__main__]-INFO-Khởi tạo thành phần: asr thành công FunASRServer
+250705[__main__]-INFO-API OTA là              http://192.168.1.25:8002/xiaozhi/ota/
+250705[__main__]-INFO-API phân tích thị giác là http://192.168.1.25:8002/mcp/vision/explain
+250705[__main__]-INFO-Điểm truy cập mcp là    ws://192.168.1.25:8004/mcp_endpoint/mcp/?token=abc
+250705[__main__]-INFO-Địa chỉ Websocket là    ws://192.168.1.25:8000/xiaozhi/v1/
+250705[__main__]-INFO-=======Địa chỉ trên là địa chỉ giao thức websocket, vui lòng không truy cập bằng trình duyệt=======
+250705[__main__]-INFO-Nếu muốn kiểm tra websocket, vui lòng khởi động mô-đun digital-human và mở trình duyệt để tương tác kiểm tra
 250705[__main__]-INFO-=============================================================
 ```
 
-如上，如果能输出类似的`mcp接入点是`中`ws://192.168.1.25:8004/mcp_endpoint/mcp/?token=abc`说明配置成功了。
-
+Như trên, nếu xuất ra dòng `Điểm truy cập mcp là` có chứa `ws://192.168.1.25:8004/mcp_endpoint/mcp/?token=abc` nghĩa là đã cấu hình thành công.

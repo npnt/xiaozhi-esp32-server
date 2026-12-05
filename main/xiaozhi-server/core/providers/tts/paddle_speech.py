@@ -23,9 +23,11 @@ class TTSProvider(TTSProviderBase):
 
     def __init__(self, config, delete_audio_file):
         super().__init__(config, delete_audio_file)
-        self.url = config.get("url", "ws://192.168.1.10:8092/paddlespeech/tts/streaming")
+        self.url = config.get("url", "ws://127.0.0.1:8092/paddlespeech/tts/streaming")
         self.protocol = config.get("protocol", "websocket")
-        
+        if self.protocol != "websocket":
+            raise ValueError("Unsupported protocol. Please use 'websocket'.")
+
         if config.get("private_voice"):
             self.spk_id = int(config.get("private_voice"))
         else:
@@ -39,7 +41,7 @@ class TTSProvider(TTSProviderBase):
         
         self.delete_audio_file = config.get("delete_audio", True)
 
-        # 应用百分比调整（如果存在），否则使用公有化配置
+        # Áp dụng điều chỉnh theo phần trăm (nếu có), nếu không thì dùng cấu hình công khai
         self._apply_percentage_params(config)
 
         if not self.delete_audio_file:
@@ -60,14 +62,14 @@ class TTSProvider(TTSProviderBase):
     async def pcm_to_wav(self, pcm_data: bytes, sample_rate: int = 24000, num_channels: int = 1,
                          bits_per_sample: int = 16) -> bytes:
         """
-        将 PCM 数据转换为 WAV 文件并返回字节数据
-        :param pcm_data: PCM 数据（原始字节流）
-        :param sample_rate: 音频采样率，默认为24000
-        :param num_channels: 声道数，默认为单声道
-        :param bits_per_sample: 每个样本的位数，默认为16
-        :return: WAV 格式的字节数据
+        Chuyển đổi dữ liệu PCM sang tệp WAV và trả về dữ liệu dạng byte
+        :param pcm_data: Dữ liệu PCM (luồng byte thô)
+        :param sample_rate: Tần số lấy mẫu âm thanh, mặc định là 24000
+        :param num_channels: Số kênh âm thanh, mặc định là mono (1 kênh)
+        :param bits_per_sample: Số bit trên mỗi mẫu, mặc định là 16
+        :return: Dữ liệu byte định dạng WAV
         """
-        byte_data = np.frombuffer(pcm_data, dtype=np.int16)  # 16位PCM
+        byte_data = np.frombuffer(pcm_data, dtype=np.int16)  # PCM 16-bit
         wav_io = io.BytesIO()
 
         with wave.open(wav_io, "wb") as wav_file:
@@ -82,28 +84,28 @@ class TTSProvider(TTSProviderBase):
         if self.protocol == "websocket":
             return await self.text_streaming(text, output_file)
         else:
-            raise ValueError("Unsupported protocol. Please use 'websocket' or 'http'.")
+            raise ValueError("Unsupported protocol. Please use 'websocket'.")
 
     async def text_streaming(self, text, output_file):
         try:
-            # 使用 websockets 异步连接到 WebSocket 服务器
+            # Kết nối bất đồng bộ tới máy chủ WebSocket bằng websockets
             async with websockets.connect(self.url) as ws:
-                # 发送开始请求
+                # Gửi yêu cầu bắt đầu
                 start_request = {
                     "task": "tts",
                     "signal": "start"
                 }
                 await ws.send(json.dumps(start_request))
 
-                # 接收开始响应并提取 session_id
+                # Nhận phản hồi bắt đầu và trích xuất session_id
                 start_response = await ws.recv()
-                start_response = json.loads(start_response)  # 解析 JSON 响应
+                start_response = json.loads(start_response)  # Phân tích phản hồi JSON
                 if start_response.get("status") != 0:
-                    raise Exception(f"连接失败: {start_response.get('signal')}")
+                    raise Exception(f"Kết nối thất bại: {start_response.get('signal')}")
 
                 session_id = start_response.get("session")
 
-                # 发送待合成的文本数据
+                # Gửi dữ liệu văn bản cần tổng hợp
                 data_request = {
                     "text": text,
                     "spk_id": self.spk_id,
@@ -115,38 +117,38 @@ class TTSProvider(TTSProviderBase):
                 try:
                     while True:
                         response = await asyncio.wait_for(ws.recv(), timeout=timeout_seconds)
-                        response = json.loads(response)  # 解析 JSON 响应
+                        response = json.loads(response)  # Phân tích phản hồi JSON
                         status = response.get("status")
 
-                        if status == 2:  # 最后一个数据包
+                        if status == 2:  # Gói dữ liệu cuối cùng
                             break
                         else:
-                            # 拼接音频数据（base64 编码的 PCM 数据）
+                            # Ghép dữ liệu âm thanh (dữ liệu PCM mã hóa base64)
                             audio_chunks += base64.b64decode(response.get("audio"))
                 except asyncio.TimeoutError:
-                    raise Exception(f"WebSocket 超时：等待音频数据超过 {timeout_seconds} 秒")
+                    raise Exception(f"Hết thời gian chờ WebSocket: chờ dữ liệu âm thanh vượt quá {timeout_seconds} giây")
 
-                # 将拼接后的 PCM 数据转换为 WAV 格式
+                # Chuyển đổi dữ liệu PCM sau khi ghép sang định dạng WAV
                 wav_data = await self.pcm_to_wav(audio_chunks)
 
-                # 结束请求
+                # Yêu cầu kết thúc
                 end_request = {
                     "task": "tts",
                     "signal": "end",
-                    "session": session_id  # 会话 ID 必须与开始请求中的一致
+                    "session": session_id  # ID phiên phải khớp với yêu cầu bắt đầu
                 }
                 await ws.send(json.dumps(end_request))
 
-                # 接收结束响应避免服务抛出异常
+                # Nhận phản hồi kết thúc để tránh máy chủ ném ngoại lệ
                 await ws.recv()
 
-                # 根据配置决定是否保存文件
+                # Quyết định có lưu tệp hay không theo cấu hình
                 if not self.delete_audio_file and self.save_path:
                     with open(self.save_path, "wb") as f:
                         f.write(wav_data)
-                    logger.bind(tag=TAG).info(f"音频文件已保存到: {self.save_path}")
+                    logger.bind(tag=TAG).info(f"Tệp âm thanh đã được lưu tại: {self.save_path}")
                 
-                # 返回或保存音频数据
+                # Trả về hoặc lưu dữ liệu âm thanh
                 if output_file:
                     with open(output_file, "wb") as file_to_save:
                         file_to_save.write(wav_data)

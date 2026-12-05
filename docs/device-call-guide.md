@@ -1,60 +1,60 @@
-# 设备间相互呼叫插件使用指南
+# Hướng dẫn sử dụng plugin gọi chéo giữa các thiết bị
 
-## 概述
+## Tổng quan
 
-设备呼叫功能允许两个已配置设备之间通过语音/数据通道进行双向通信。设备A呼叫设备B时，系统通过以下流程实现：
+Tính năng gọi giữa các thiết bị cho phép giao tiếp hai chiều qua kênh thoại/dữ liệu giữa hai thiết bị đã được cấu hình. Khi thiết bị A gọi thiết bị B, hệ thống thực hiện theo quy trình sau:
 
 ```
-设备A → 授权校验 → MQTT网关 → 设备B远程唤醒 → 建立连接 → 通话建立
+Thiết bị A → Kiểm tra phân quyền → MQTT Gateway → Đánh thức từ xa thiết bị B → Thiết lập kết nối → Thiết lập cuộc gọi
 ```
-## 使用这个功能的前提条件
-1. 你必须要有至少两个设备，每个设备型号必须是`ESP32-S3`，因为只有`ESP32-S3`才支持远程唤醒功能。
-2. 你的设备必须要有`两个麦克风`。但是如果你的设备只有`单个麦克风`，你只是想体验一下这个功能，也是可以的，但是会有强烈的卡顿感。
-3. 你必须使用[全模块部署](Deployment_all.md)本项目，因为你需要`智控台`来管理设备的权限和通信。
-4. 你必须安装并配置好`2026年5月27日`以后的[MQTT网关服务](mqtt-gateway-integration.md)，如果你已经部署了MQTT网关服务，请确认代码的版本是`2026年5月27日`之后的版本。
+## Điều kiện tiên quyết để sử dụng tính năng này
+1. Bạn phải có ít nhất hai thiết bị, mỗi thiết bị bắt buộc phải có model là `ESP32-S3`, vì chỉ có `ESP32-S3` mới hỗ trợ tính năng đánh thức từ xa.
+2. Thiết bị của bạn phải có `hai micro`. Tuy nhiên, nếu thiết bị của bạn chỉ có `một micro` và bạn chỉ muốn trải nghiệm thử tính năng này thì vẫn được, nhưng sẽ có hiện tượng giật lag rõ rệt.
+3. Bạn phải sử dụng phương thức [Triển khai toàn bộ module](Deployment_all.md) cho dự án này, vì bạn cần `Bảng điều khiển thông minh` để quản lý quyền và giao tiếp của thiết bị.
+4. Bạn phải cài đặt và cấu hình hoàn chỉnh [Dịch vụ MQTT Gateway](mqtt-gateway-integration.md) phiên bản từ ngày `27/05/2026` trở đi; nếu bạn đã triển khai dịch vụ MQTT Gateway trước đó, vui lòng xác nhận phiên bản mã nguồn là phiên bản sau ngày `27/05/2026`.
 
-以上是使用这个功能的硬性条件，接下来会详细介绍。
+Trên đây là các điều kiện bắt buộc để sử dụng tính năng này, phần tiếp theo sẽ hướng dẫn chi tiết.
 
-## 配置步骤
+## Các bước cấu hình
 
-### 第一步：开启通讯录功能
+### Bước 1: Bật tính năng Danh bạ
 
-1. 确认你的智控台版本是`0.9.4`或以上版本。
-2. 登录智控台后台
-3. 进入 **系统功能配置**
-4. 在左侧功能列表中勾选 **通讯录**
-5. 点击 **保存配置** 确认
+1. Xác nhận phiên bản Bảng điều khiển thông minh của bạn là `0.9.4` trở lên.
+2. Đăng nhập vào trang quản trị Bảng điều khiển thông minh
+3. Truy cập **Cấu hình tính năng hệ thống**
+4. Trong danh sách tính năng bên trái, tích chọn **Danh bạ**
+5. Nhấn **Lưu cấu hình** để xác nhận
 
-### 第二步：配置设备间呼叫权限
+### Bước 2: Cấu hình quyền gọi giữa các thiết bị
 
-1. 在智控台顶部菜单点击 **通讯录**
-2. 在左侧智能体下，设备列表中选择你的设备A（支持按 MAC地址 或 备注名 搜索）
-3. 在右侧详情面板中，找到目标设备B的称呼设置，例如 **"小王"**
-4. 勾选设备B的 **呼叫权限** 复选框
-5. 点击 **保存**
+1. Trên thanh menu phía trên của Bảng điều khiển thông minh, nhấn vào **Danh bạ**
+2. Bên dưới mục Agent ở phía bên trái, chọn thiết bị A của bạn trong danh sách thiết bị (hỗ trợ tìm kiếm theo địa chỉ MAC hoặc tên ghi chú)
+3. Trong bảng chi tiết bên phải, tìm mục thiết lập tên gọi của thiết bị đích B, ví dụ **"Tiểu Vương"**
+4. Tích chọn ô **Quyền gọi** của thiết bị B
+5. Nhấn **Lưu**
 
-**双向授权说明：** 如需设备A和设备B互相通信，必须在两侧智控台分别配置对方权限。例如：
+**Lưu ý phân quyền hai chiều:** Nếu cần thiết bị A và thiết bị B giao tiếp qua lại với nhau, bắt buộc phải cấu hình quyền cho đối phương ở cả hai phía trên Bảng điều khiển thông minh. Ví dụ:
 
-- 在设备A的配置中勾选设备B → 设备A可与设备B通信
-- 在设备B的配置中勾选设备A → 设备B可与设备A通信
+- Tích chọn thiết bị B trong cấu hình của thiết bị A → Thiết bị A có thể giao tiếp với thiết bị B
+- Tích chọn thiết bị A trong cấu hình của thiết bị B → Thiết bị B có thể giao tiếp với thiết bị A
 
-### 第三步：在智能体配置添加呼叫工具
+### Bước 3: Thêm công cụ gọi vào cấu hình Agent
 
-1. 在智控台顶部菜单点击 **智能体管理**
-2. 在刚刚配置设备联系人的相关智能体中点击 **编辑角色**
-3. 在右侧详情面板中，点击 **编辑功能**
-4. 勾选 **设备呼叫设备** 工具
-5. 点击 **保存配置** 确认
-6. 在外侧再次点击 **保存配置** ，随即重启设备
+1. Trên thanh menu phía trên của Bảng điều khiển thông minh, nhấn vào **Quản lý Agent**
+2. Tại Agent tương ứng vừa cấu hình danh bạ thiết bị, nhấn **Chỉnh sửa vai trò**
+3. Trong bảng chi tiết bên phải, nhấn **Chỉnh sửa tính năng**
+4. Tích chọn công cụ **Thiết bị gọi thiết bị**
+5. Nhấn **Lưu cấu hình** để xác nhận
+6. Nhấn **Lưu cấu hình** một lần nữa ở màn hình bên ngoài, sau đó khởi động lại thiết bị
 
-### 第四步：固件端添加远程唤醒工具
+### Bước 4: Thêm công cụ đánh thức từ xa phía firmware
 
-1. 在[xiaozhi-esp32](https://github.com/78/xiaozhi-esp32) 代码的基础上增加远程唤醒工具MCP，版本支持为2.1.0至2.2.6（2026年5月29日的版本）
-2. 在application.h文件中添加远程唤醒函数声明
+1. Bổ sung công cụ MCP đánh thức từ xa trên nền tảng mã nguồn [xiaozhi-esp32](https://github.com/78/xiaozhi-esp32), hỗ trợ các phiên bản từ 2.1.0 đến 2.2.6 (phiên bản ngày 29/05/2026)
+2. Trong tệp application.h, thêm khai báo hàm đánh thức từ xa
     ```cpp
     void RemoteWakeup(const std::string& reason);
     ```
-3. 在application.cc文件中添加远程唤醒函数
+3. Trong tệp application.cc, thêm hàm đánh thức từ xa
     ```cpp
     void Application::RemoteWakeup(const std::string& reason){
         if (!protocol_) {
@@ -96,7 +96,7 @@
         }
     }
     ```
-4. 在mcp_server.cc文件中添加远程唤醒工具
+4. Trong tệp mcp_server.cc, thêm công cụ đánh thức từ xa
     ```cpp
     AddUserOnlyTool("self.remote_wakeup", "Remote wakeup function with configurable parameters",
         PropertyList({
@@ -109,40 +109,39 @@
             app.RemoteWakeup(reason);
             return true;
     ```
-5. 按照 [固件编译烧录指南](firmware-build.md) 完成固件烧录
-6. 无论你的设备是单麦还是双麦，请在编译环节，勾选开启AEC功能!
-7. 无论你的设备是单麦还是双麦，请在编译环节，勾选开启AEC功能!
-8. 无论你的设备是单麦还是双麦，请在编译环节，勾选开启AEC功能!
+5. Thực hiện biên dịch và nạp firmware theo [Hướng dẫn biên dịch và nạp firmware](firmware-build.md)
+6. Cho dù thiết bị của bạn có 1 micro hay 2 micro, vui lòng tích chọn bật tính năng AEC trong bước biên dịch!
+7. Cho dù thiết bị của bạn có 1 micro hay 2 micro, vui lòng tích chọn bật tính năng AEC trong bước biên dịch!
+8. Cho dù thiết bị của bạn có 1 micro hay 2 micro, vui lòng tích chọn bật tính năng AEC trong bước biên dịch!
 
-### 第五步：配置MQTT网关服务
+### Bước 5: Cấu hình dịch vụ MQTT Gateway
 
-1. 部署MQTT网关服务，参考 [MQTT网关集成文档](mqtt-gateway-integration.md)
-2. 如果已经部署请确认代码的版本是2026年5月27日的版本
+1. Triển khai dịch vụ MQTT Gateway, tham khảo [Tài liệu tích hợp MQTT Gateway](mqtt-gateway-integration.md)
+2. Nếu đã triển khai, vui lòng xác nhận phiên bản mã nguồn là phiên bản ngày 27/05/2026
 
-## 呼叫流程说明
+## Hướng dẫn quy trình gọi
 
-准备两个设备，在智控台上面配置好通讯权限和在智能体中添加呼叫工具之后，在其中一个小智对话那里对他说：”呼叫XXX“，观察设备B是否响应。
+Chuẩn bị hai thiết bị, sau khi đã cấu hình xong quyền liên lạc trên Bảng điều khiển thông minh và thêm công cụ gọi vào Agent, hãy nói với một trong các thiết bị XiaoZhi: "Gọi XXX", sau đó quan sát xem thiết bị B có phản hồi hay không.
 
-## 常见问题
+## Câu hỏi thường gặp
 
-### Q: 设备B没有响应呼叫？
+### Q: Thiết bị B không phản hồi cuộc gọi?
 
-- 检查设备B是否在线（智控台设备状态）
-- 确认设备B的固件已正确集成远程唤醒工具
-- 检查MQTT网关连接是否正常
-- 验证双向权限配置是否完整
+- Kiểm tra xem thiết bị B có đang trực tuyến hay không (trạng thái thiết bị trên Bảng điều khiển thông minh)
+- Xác nhận firmware của thiết bị B đã tích hợp đúng công cụ đánh thức từ xa
+- Kiểm tra kết nối MQTT Gateway có hoạt động bình thường không
+- Xác minh cấu hình phân quyền hai chiều đã đầy đủ chưa
 
-### Q: 提示"无呼叫权限"？
+### Q: Hệ thống báo "Không có quyền gọi"?
 
-- 在智控台确认设备A已勾选设备B的呼叫权限
-- 确认配置已保存（非仅修改未保存）
+- Kiểm tra trên Bảng điều khiển thông minh xem thiết bị A đã tích chọn quyền gọi tới thiết bị B chưa
+- Xác nhận đã lưu cấu hình (không chỉ sửa đổi mà quên lưu)
 
-### Q: 如何确认通讯录功能已开启？
+### Q: Làm thế nào để xác nhận tính năng Danh bạ đã được bật?
 
-- 智控台顶部菜单如显示"通讯录"入口，则表示已开启
+- Nếu thanh menu phía trên của Bảng điều khiển thông minh hiển thị mục "Danh bạ", nghĩa là tính năng đã được bật
 
-### Q: 我叫他呼叫"张山"，但是他老是识别成"张三"，怎么办？
-- 可以查阅你使用的asr服务的文档，确认是否支持热词识别。
-- 如果你用的是`FunASRServer`,可以在容器里的`热词文件`里添加"张山"，然后重启容器。
-- 如果你用的是`火山引擎`的服务，可以在`火山引擎的控制台`里添加`热词文件`，然后回到智控台的`模型配置页面`，把`热词文件名称`配置在`火山引擎的tts`上去。
-
+### Q: Tôi bảo thiết bị gọi "Trương Sơn", nhưng nó cứ nhận diện thành "Trương Tam" thì phải làm sao?
+- Bạn có thể tra cứu tài liệu của dịch vụ ASR đang sử dụng để xác nhận xem có hỗ trợ nhận diện từ khóa nóng (hotword) hay không.
+- Nếu bạn đang dùng `FunASRServer`, bạn có thể thêm "Trương Sơn" vào `tệp hotword` trong container, rồi khởi động lại container.
+- Nếu bạn đang dùng dịch vụ của `Volcengine`, bạn có thể thêm `tệp hotword` trong `bảng điều khiển Volcengine`, sau đó quay lại `trang cấu hình mô hình` trên Bảng điều khiển thông minh và cấu hình `tên tệp hotword` vào mục `TTS của Volcengine`.

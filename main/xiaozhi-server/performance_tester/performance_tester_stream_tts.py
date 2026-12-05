@@ -16,17 +16,17 @@ from core.utils.alibl_endpoint import (
     resolve_ws_url as resolve_alibl_ws_url,
 )
 
-description = "流式TTS语音合成首词耗时测试"
+description = "Kiểm thử thời gian trễ từ đầu tiên khi tổng hợp giọng nói TTS luồng"
 class StreamTTSPerformanceTester:
     def __init__(self, config):
         self.config = config
         self.test_texts = [
-            "你好，这是一句话。"
+            "Xin chào, đây là một câu nói thử nghiệm."
         ]
         self.results = []
     
     async def test_aliyun_tts(self, text=None, test_count=5):
-        """测试阿里云流式TTS首词延迟（测试多次取平均）"""
+        """Kiểm thử độ trễ từ đầu tiên của TTS luồng Aliyun (kiểm thử nhiều lần lấy trung bình)"""
         text = text or self.test_texts[0]
         latencies = []
         
@@ -39,7 +39,7 @@ class StreamTTSPerformanceTester:
                 host = tts_config["host"]
                 ws_url = f"wss://{host}/ws/v1"
 
-                # 统一计时起点：在建立连接前开始计时
+                # Thống nhất mốc bắt đầu bấm giờ: bắt đầu bấm giờ trước khi thiết lập kết nối
                 start_time = time.time()
                 async with websockets.connect(ws_url, extra_headers={"X-NLS-Token": token}) as ws:
                     task_id = str(uuid.uuid4())
@@ -67,7 +67,7 @@ class StreamTTSPerformanceTester:
 
                     start_response = json.loads(await ws.recv())
                     if start_response["header"]["name"] != "SynthesisStarted":
-                        raise Exception("启动合成失败")
+                        raise Exception("Khởi chạy tổng hợp thất bại")
 
                     run_request = {
                         "header": {
@@ -86,21 +86,21 @@ class StreamTTSPerformanceTester:
                         if isinstance(response, bytes):
                             latency = time.time() - start_time
                             latencies.append(latency)
-                            print(f"[阿里云TTS] 第{i+1}次 首词延迟: {latency:.3f}s")
+                            print(f"[Aliyun TTS] Lần {i+1} Độ trễ từ đầu tiên: {latency:.3f}s")
                             break
                         elif isinstance(response, str):
                             data = json.loads(response)
                             if data["header"]["name"] == "TaskFailed":
-                                raise Exception(f"合成失败: {data['payload']['error_info']}")
+                                raise Exception(f"Tổng hợp thất bại: {data['payload']['error_info']}")
 
             except Exception as e:
-                print(f"[阿里云TTS] 第{i+1}次测试失败: {str(e)}")
+                print(f"[Aliyun TTS] Lần kiểm thử thứ {i+1} thất bại: {str(e)}")
                 latencies.append(None)
         
-        return self._calculate_result("阿里云TTS", latencies, test_count)
+        return self._calculate_result("Aliyun TTS", latencies, test_count)
 
     async def test_alibl_tts(self, text=None, test_count=5):
-        """测试阿里云百炼CosyVoice流式TTS首词延迟"""
+        """Kiểm thử độ trễ từ đầu tiên của TTS luồng CosyVoice Aliyun Bailian"""
         text = text or self.test_texts[0]
         latencies = []
 
@@ -135,7 +135,7 @@ class StreamTTSPerformanceTester:
                 ) as ws:
                     session_id = uuid.uuid4().hex
 
-                    # 1. 发送 run-task（启动任务）
+                    # 1. Gửi run-task (khởi chạy tác vụ)
                     run_task_message = {
                         "header": {
                             "action": "run-task",
@@ -161,7 +161,7 @@ class StreamTTSPerformanceTester:
                     }
                     await ws.send(json.dumps(run_task_message))
 
-                    # 2. 等待 task-started 事件（关键！必须等这个再发文本）
+                    # 2. Đợi sự kiện task-started (Quan trọng! Phải đợi sự kiện này rồi mới gửi văn bản)
                     task_started = False
                     while not task_started:
                         msg = await ws.recv()
@@ -171,14 +171,14 @@ class StreamTTSPerformanceTester:
                             event = header.get("event")
                             if event == "task-started":
                                 task_started = True
-                                print(f"[阿里云百炼TTS] 第{i+1}次 任务启动成功")
+                                print(f"[Aliyun Bailian TTS] Lần {i+1} Khởi chạy tác vụ thành công")
                             elif event == "task-failed":
-                                raise Exception(f"启动失败: {header.get('error_message', '未知错误')}")
+                                raise Exception(f"Khởi chạy thất bại: {header.get('error_message', 'Lỗi không xác định')}")
 
-                    # 3. 发送 continue-task（发送文本！这是正确动作）
+                    # 3. Gửi continue-task (Gửi văn bản! Đây là hành động đúng)
                     continue_task_message = {
                         "header": {
-                            "action": "continue-task",  # 改回 continue-task
+                            "action": "continue-task",  # Đổi lại thành continue-task
                             "task_id": session_id,
                             "streaming": "duplex",
                         },
@@ -186,7 +186,7 @@ class StreamTTSPerformanceTester:
                     }
                     await ws.send(json.dumps(continue_task_message))
 
-                    # 4. 发送 finish-task（结束任务）
+                    # 4. Gửi finish-task (kết thúc tác vụ)
                     finish_task_message = {
                         "header": {
                             "action": "finish-task",
@@ -197,31 +197,31 @@ class StreamTTSPerformanceTester:
                     }
                     await ws.send(json.dumps(finish_task_message))
 
-                    # 5. 等待第一个音频数据块
+                    # 5. Đợi khối dữ liệu âm thanh đầu tiên
                     while True:
                         msg = await asyncio.wait_for(ws.recv(), timeout=15.0)
                         if isinstance(msg, (bytes, bytearray)) and len(msg) > 0:
                             latency = time.time() - start_time
-                            print(f"[阿里云百炼TTS] 第{i+1}次 首词延迟: {latency:.3f}s")
+                            print(f"[Aliyun Bailian TTS] Lần {i+1} Độ trễ từ đầu tiên: {latency:.3f}s")
                             latencies.append(latency)
                             break
                         elif isinstance(msg, str):
                             data = json.loads(msg)
                             event = data.get("header", {}).get("event")
                             if event == "task-failed":
-                                raise Exception(f"合成失败: {data}")
+                                raise Exception(f"Tổng hợp thất bại: {data}")
                             elif event == "task-finished":
                                 if not latencies or latencies[-1] is None:
-                                    raise Exception("任务结束但未收到音频")
+                                    raise Exception("Tác vụ đã kết thúc nhưng không nhận được âm thanh")
 
             except Exception as e:
-                print(f"[阿里云百炼TTS] 第{i+1}次失败: {str(e)}")
+                print(f"[Aliyun Bailian TTS] Lần {i+1} thất bại: {str(e)}")
                 latencies.append(None)
 
-        return self._calculate_result("阿里云百炼TTS", latencies, test_count)
+        return self._calculate_result("Aliyun Bailian TTS", latencies, test_count)
 
     async def test_doubao_tts(self, text=None, test_count=5):
-        """测试火山引擎流式TTS首词延迟（测试多次取平均）"""
+        """Kiểm thử độ trễ từ đầu tiên của TTS luồng Volcengine (kiểm thử nhiều lần lấy trung bình)"""
         text = text or self.test_texts[0]
         latencies = []
         
@@ -244,7 +244,7 @@ class StreamTTSPerformanceTester:
                 async with websockets.connect(ws_url, additional_headers=ws_header, max_size=1000000000) as ws:
                     session_id = uuid.uuid4().hex
 
-                    # 发送会话启动请求
+                    # Gửi yêu cầu khởi tạo phiên
                     header = bytes([
                         (0b0001 << 4) | 0b0001,  
                         0b0001 << 4 | 0b1011,     
@@ -258,7 +258,7 @@ class StreamTTSPerformanceTester:
                     payload = json.dumps({"speaker": speaker}).encode()
                     await ws.send(header + optional + len(payload).to_bytes(4, "big", signed=True) + payload)
 
-                    # 发送文本
+                    # Gửi văn bản
                     header = bytes([
                         (0b0001 << 4) | 0b0001,  
                         0b0001 << 4 | 0b1011,    
@@ -276,16 +276,16 @@ class StreamTTSPerformanceTester:
                     first_chunk = await ws.recv()
                     latency = time.time() - start_time
                     latencies.append(latency)
-                    print(f"[火山引擎TTS] 第{i+1}次 首词延迟: {latency:.3f}s")
+                    print(f"[Volcengine TTS] Lần {i+1} Độ trễ từ đầu tiên: {latency:.3f}s")
 
             except Exception as e:
-                print(f"[火山引擎TTS] 第{i+1}次测试失败: {str(e)}")
+                print(f"[Volcengine TTS] Lần kiểm thử thứ {i+1} thất bại: {str(e)}")
                 latencies.append(None)
         
-        return self._calculate_result("火山引擎TTS", latencies, test_count)
+        return self._calculate_result("Volcengine TTS", latencies, test_count)
 
     async def test_paddlespeech_tts(self, text=None, test_count=5):
-        """测试PaddleSpeech流式TTS首词延迟（测试多次取平均）"""
+        """Kiểm thử độ trễ từ đầu tiên của TTS luồng PaddleSpeech (kiểm thử nhiều lần lấy trung bình)"""
         text = text or self.test_texts[0]
         latencies = []
         
@@ -299,7 +299,7 @@ class StreamTTSPerformanceTester:
 
                 start_time = time.time()
                 async with websockets.connect(tts_url) as ws:
-                    # 发送开始请求
+                    # Gửi yêu cầu bắt đầu
                     await ws.send(json.dumps({
                         "task": "tts",
                         "signal": "start"
@@ -307,9 +307,9 @@ class StreamTTSPerformanceTester:
                     
                     start_response = json.loads(await ws.recv())
                     if start_response.get("status") != 0:
-                        raise Exception("连接失败")
+                        raise Exception("Kết nối thất bại")
                     
-                    # 发送文本数据
+                    # Gửi dữ liệu văn bản
                     await ws.send(json.dumps({
                         "text": text,
                         "spk_id": spk_id,
@@ -317,33 +317,33 @@ class StreamTTSPerformanceTester:
                         "volume": volume
                     }))
                     
-                    # 接收第一个数据块
+                    # Nhận khối dữ liệu đầu tiên
                     first_chunk = await ws.recv()
                     latency = time.time() - start_time
                     latencies.append(latency)
-                    print(f"[PaddleSpeechTTS] 第{i+1}次 首词延迟: {latency:.3f}s")
+                    print(f"[PaddleSpeechTTS] Lần {i+1} Độ trễ từ đầu tiên: {latency:.3f}s")
 
-                    # 发送结束请求
+                    # Gửi yêu cầu kết thúc
                     end_request = {
                         "task": "tts",
                         "signal": "end"
                     }
                     await ws.send(json.dumps(end_request))
 
-                    # 确保连接正常关闭
+                    # Đảm bảo kết nối đóng bình thường
                     try:
                         await ws.recv()
                     except websockets.exceptions.ConnectionClosedOK:
                         pass
 
             except Exception as e:
-                print(f"[PaddleSpeechTTS] 第{i+1}次测试失败: {str(e)}")
+                print(f"[PaddleSpeechTTS] Lần kiểm thử thứ {i+1} thất bại: {str(e)}")
                 latencies.append(None)
         
         return self._calculate_result("PaddleSpeechTTS", latencies, test_count)
             
     async def test_indexstream_tts(self, text=None, test_count=5):
-        """测试IndexStream流式TTS首词延迟（测试多次取平均）"""
+        """Kiểm thử độ trễ từ đầu tiên của TTS luồng IndexStream (kiểm thử nhiều lần lấy trung bình)"""
         text = text or self.test_texts[0]
         latencies = []
         
@@ -353,14 +353,14 @@ class StreamTTSPerformanceTester:
                 api_url = tts_config.get("api_url")
                 voice = tts_config.get("voice")
 
-                # 统一计时起点：在建立连接前开始计时
+                # Thống nhất mốc bắt đầu bấm giờ: bắt đầu bấm giờ trước khi thiết lập kết nối
                 start_time = time.time()
 
                 async with aiohttp.ClientSession() as session:
                     payload = {"text": text, "character": voice}
                     async with session.post(api_url, json=payload, timeout=10) as resp:
                         if resp.status != 200:
-                            raise Exception(f"请求失败: {resp.status}, {await resp.text()}")
+                            raise Exception(f"Yêu cầu thất bại: {resp.status}, {await resp.text()}")
 
                         async for chunk in resp.content.iter_any():
                             data = chunk[0] if isinstance(chunk, (list, tuple)) else chunk
@@ -369,20 +369,20 @@ class StreamTTSPerformanceTester:
 
                             latency = time.time() - start_time
                             latencies.append(latency)
-                            print(f"[IndexStreamTTS] 第{i+1}次 首词延迟: {latency:.3f}s")
+                            print(f"[IndexStreamTTS] Lần {i+1} Độ trễ từ đầu tiên: {latency:.3f}s")
                             resp.close()
                             break
                         else:
                             latencies.append(None)
 
             except Exception as e:
-                print(f"[IndexStreamTTS] 第{i+1}次测试失败: {str(e)}")
+                print(f"[IndexStreamTTS] Lần kiểm thử thứ {i+1} thất bại: {str(e)}")
                 latencies.append(None)
         
         return self._calculate_result("IndexStreamTTS", latencies, test_count)
 
     async def test_linkerai_tts(self, text=None, test_count=5):
-        """测试Linkerai流式TTS首词延迟（测试多次取平均）"""
+        """Kiểm thử độ trễ từ đầu tiên của TTS luồng Linkerai (kiểm thử nhiều lần lấy trung bình)"""
         text = text or self.test_texts[0]
         latencies = []
         
@@ -393,7 +393,7 @@ class StreamTTSPerformanceTester:
                 access_token = tts_config["access_token"]
                 voice = tts_config["voice"]
 
-                # 统一计时起点：在建立连接前开始计时
+                # Thống nhất mốc bắt đầu bấm giờ: bắt đầu bấm giờ trước khi thiết lập kết nối
                 start_time = time.time()
                 async with aiohttp.ClientSession() as session:
                     params = {
@@ -403,7 +403,7 @@ class StreamTTSPerformanceTester:
                         "stream": "true",
                         "target_sr": 16000,
                         "audio_format": "pcm",
-                        "instruct_text": "请生成一段自然流畅的语音",
+                        "instruct_text": "Vui lòng tạo một đoạn giọng nói tự nhiên và trôi chảy",
                     }
                     headers = {
                         "Authorization": f"Bearer {access_token}",
@@ -412,38 +412,38 @@ class StreamTTSPerformanceTester:
 
                     async with session.get(api_url, params=params, headers=headers, timeout=10) as resp:
                         if resp.status != 200:
-                            raise Exception(f"请求失败: {resp.status}, {await resp.text()}")
+                            raise Exception(f"Yêu cầu thất bại: {resp.status}, {await resp.text()}")
 
-                        # 接收第一个数据块
+                        # Nhận khối dữ liệu đầu tiên
                         async for _ in resp.content.iter_any():
                             latency = time.time() - start_time
                             latencies.append(latency)
-                            print(f"[LinkeraiTTS] 第{i+1}次 首词延迟: {latency:.3f}s")
+                            print(f"[LinkeraiTTS] Lần {i+1} Độ trễ từ đầu tiên: {latency:.3f}s")
                             break
                         else:
                             latencies.append(None)
 
             except Exception as e:
-                print(f"[LinkeraiTTS] 第{i+1}次测试失败: {str(e)}")
+                print(f"[LinkeraiTTS] Lần kiểm thử thứ {i+1} thất bại: {str(e)}")
                 latencies.append(None)
         
         return self._calculate_result("LinkeraiTTS", latencies, test_count)
     
     async def test_xunfei_tts(self, text=None, test_count=5):
-        """测试讯飞流式TTS首词延迟（测试多次取平均）"""
+        """Kiểm thử độ trễ từ đầu tiên của TTS luồng Xunfei (kiểm thử nhiều lần lấy trung bình)"""
         text = text or self.test_texts[0]
         latencies = []
         
         for i in range(test_count):
             try:
-                # 修正配置节点名称，与配置文件中的XunFeiTTS匹配
+                # Sửa tên nút cấu hình cho khớp với XunFeiTTS trong tệp cấu hình
                 tts_config = self.config["TTS"]["XunFeiTTS"]
                 app_id = tts_config["app_id"]
                 api_key = tts_config["api_key"]
                 api_secret = tts_config["api_secret"]
                 api_url = tts_config.get("api_url", "wss://cbm01.cn-huabei-1.xf-yun.com/v1/private/mcd9m97e6")
                 voice = tts_config.get("voice", "x5_lingxiaoxuan_flow")
-                # 生成认证URL
+                # Tạo URL xác thực
                 auth_url = self._create_xunfei_auth_url(api_key, api_secret, api_url)
                 start_time = time.time()
                 async with websockets.connect(
@@ -453,10 +453,10 @@ class StreamTTSPerformanceTester:
                     close_timeout=10,
                     max_size=1000000000
                 ) as ws:
-                    # 构造请求
+                    # Khởi tạo yêu cầu
                     request = self._build_xunfei_request(app_id, text, voice)
                     await ws.send(json.dumps(request))
-                    # 等待第一个音频数据块
+                    # Đợi khối dữ liệu âm thanh đầu tiên
                     first_audio_received = False
                     while not first_audio_received:
                         msg = await asyncio.wait_for(ws.recv(), timeout=10)
@@ -465,8 +465,8 @@ class StreamTTSPerformanceTester:
                         code = header.get("code")
 
                         if code != 0:
-                            message = header.get("message", "未知错误")
-                            raise Exception(f"合成失败: {code} - {message}")
+                            message = header.get("message", "Lỗi không xác định")
+                            raise Exception(f"Tổng hợp thất bại: {code} - {message}")
 
                         payload = data.get("payload", {})
                         audio_payload = payload.get("audio", {})
@@ -475,32 +475,32 @@ class StreamTTSPerformanceTester:
                             status = audio_payload.get("status", 0)
                             audio_data = audio_payload.get("audio", "")
                             if status == 1 and audio_data:
-                                # 收到第一个音频数据块
+                                # Đã nhận khối dữ liệu âm thanh đầu tiên
                                 latency = time.time() - start_time
                                 latencies.append(latency)
-                                print(f"[讯飞TTS] 第{i+1}次 首词延迟: {latency:.3f}s")
+                                print(f"[Xunfei TTS] Lần {i+1} Độ trễ từ đầu tiên: {latency:.3f}s")
                                 first_audio_received = True
                                 break
             except Exception as e:
-                print(f"[讯飞TTS] 第{i+1}次测试失败: {str(e)}")
+                print(f"[Xunfei TTS] Lần kiểm thử thứ {i+1} thất bại: {str(e)}")
                 latencies.append(None)
         
-        return self._calculate_result("讯飞TTS", latencies, test_count)
+        return self._calculate_result("Xunfei TTS", latencies, test_count)
     
     def _create_xunfei_auth_url(self, api_key, api_secret, api_url):
-        """生成讯飞WebSocket认证URL"""
+        """Tạo URL xác thực WebSocket cho Xunfei"""
         parsed_url = urlparse(api_url)
         host = parsed_url.netloc
         path = parsed_url.path
         
-        # 获取UTC时间，讯飞要求使用RFC1123格式
+        # Lấy thời gian UTC, Xunfei yêu cầu sử dụng định dạng RFC1123
         now = time.gmtime()
         date = time.strftime('%a, %d %b %Y %H:%M:%S GMT', now)
         
-        # 构造签名字符串
+        # Tạo chuỗi chữ ký
         signature_origin = f"host: {host}\ndate: {date}\nGET {path} HTTP/1.1"
         
-        # 计算签名
+        # Tính toán chữ ký
         signature_sha = hmac.new(
             api_secret.encode('utf-8'),
             signature_origin.encode('utf-8'),
@@ -508,11 +508,11 @@ class StreamTTSPerformanceTester:
         ).digest()
         signature_sha_base64 = base64.b64encode(signature_sha).decode(encoding='utf-8')
         
-        # 构造authorization
+        # Tạo authorization
         authorization_origin = f'api_key="{api_key}", algorithm="hmac-sha256", headers="host date request-line", signature="{signature_sha_base64}"'
         authorization = base64.b64encode(authorization_origin.encode('utf-8')).decode(encoding='utf-8')
         
-        # 构造最终的WebSocket URL
+        # Tạo URL WebSocket cuối cùng
         v = {
             "authorization": authorization,
             "date": date,
@@ -522,7 +522,7 @@ class StreamTTSPerformanceTester:
         return url
     
     def _build_xunfei_request(self, app_id, text, voice):
-        """构建讯飞TTS请求结构"""
+        """Xây dựng cấu trúc yêu cầu TTS của Xunfei"""
         return {
             "header": {
                 "app_id": app_id,
@@ -567,108 +567,108 @@ class StreamTTSPerformanceTester:
 
 
     def _calculate_result(self, service_name, latencies, test_count):
-        """计算测试结果（正确处理None值，剔除失败测试）"""
-        # 剔除失败的测试（None值和<=0延迟），只统计有效延迟
+        """Tính toán kết quả kiểm thử (xử lý đúng giá trị None, loại bỏ các lượt kiểm thử thất bại)"""
+        # Loại bỏ các lượt kiểm thử thất bại (giá trị None và độ trễ <= 0), chỉ thống kê độ trễ hợp lệ
         valid_latencies = [l for l in latencies if l is not None and l > 0]
         if valid_latencies:
             avg_latency = sum(valid_latencies) / len(valid_latencies)
-            status = f"成功（{len(valid_latencies)}/{test_count}次有效）"
+            status = f"Thành công ({len(valid_latencies)}/{test_count} lần hợp lệ)"
         else:
             avg_latency = 0
-            status = "失败: 所有测试均失败"
+            status = "Thất bại: Tất cả các lượt kiểm thử đều thất bại"
         return {"name": service_name, "latency": avg_latency, "status": status}
 
     def _print_results(self, test_text, test_count):
-        """打印测试结果"""
+        """In kết quả kiểm thử"""
         if not self.results:
-            print("没有有效的TTS测试结果")
+            print("Không có kết quả kiểm thử TTS hợp lệ")
             return
 
         print(f"\n{'='*60}")
-        print("流式TTS首词延迟测试结果")
+        print("Kết quả kiểm thử độ trễ từ đầu tiên của TTS luồng")
         print(f"{'='*60}")
-        print(f"测试文本: {test_text}")
-        print(f"测试次数: 每个TTS服务测试 {test_count} 次")
+        print(f"Văn bản kiểm thử: {test_text}")
+        print(f"Số lần kiểm thử: mỗi dịch vụ TTS kiểm thử {test_count} lần")
 
-        # 排序结果：成功优先，按延迟升序
+        # Sắp xếp kết quả: ưu tiên thành công, sắp xếp tăng dần theo độ trễ
         success_results = sorted(
-            [r for r in self.results if "成功" in r["status"]],
+            [r for r in self.results if "Thành công" in r["status"]],
             key=lambda x: x["latency"]
         )
-        failed_results = [r for r in self.results if "成功" not in r["status"]]
+        failed_results = [r for r in self.results if "Thành công" not in r["status"]]
 
         table_data = [
             [r["name"], f"{r['latency']:.3f}", r["status"]]
             for r in success_results + failed_results
         ]
 
-        print(tabulate(table_data, headers=["TTS服务", "首词延迟(秒)", "状态"], tablefmt="grid"))
-        print("\n测试说明：测量从建立连接到接收第一个音频数据块的时间（包含握手、鉴权、发送文本），取多次测试平均值")
-        print("- 计时起点: 建立WebSocket/HTTP连接前（统一包含网络建连、握手、发送文本全流程）")
-        print("- 超时控制: 单个请求最大等待时间为10秒")
-        print("- 错误处理: 失败的测试不计入平均值，只统计成功测试的延迟")
-        print("- 排序规则: 按平均耗时从快到慢排序")
+        print(tabulate(table_data, headers=["Dịch vụ TTS", "Độ trễ từ đầu tiên (giây)", "Trạng thái"], tablefmt="grid"))
+        print("\nHướng dẫn kiểm thử: Đo thời gian từ khi thiết lập kết nối đến khi nhận khối dữ liệu âm thanh đầu tiên (bao gồm bắt tay, xác thực, gửi văn bản), lấy trung bình nhiều lần kiểm thử")
+        print("- Mốc bắt đầu bấm giờ: Trước khi thiết lập kết nối WebSocket/HTTP (thống nhất bao gồm toàn bộ quy trình kết nối mạng, bắt tay, gửi văn bản)")
+        print("- Kiểm soát timeout: Thời gian chờ tối đa cho một yêu cầu là 10 giây")
+        print("- Xử lý lỗi: Các lượt kiểm thử thất bại không tính vào giá trị trung bình, chỉ thống kê độ trễ của các lượt thành công")
+        print("- Quy tắc sắp xếp: Sắp xếp theo thời gian trung bình từ nhanh đến chậm")
 
 
     async def run(self, test_text=None, test_count=5):
-        """执行测试
+        """Thực thi kiểm thử
         
         Args:
-            test_text: 要测试的文本，如果为None则使用默认文本
-            test_count: 每个TTS服务的测试次数
+            test_text: Văn bản cần kiểm thử, nếu là None sẽ sử dụng văn bản mặc định
+            test_count: Số lần kiểm thử cho mỗi dịch vụ TTS
         """
         test_text = test_text or self.test_texts[0]
-        print(f"开始流式TTS首词延迟测试...")
-        print(f"测试文本: {test_text}")
-        print(f"每个TTS服务测试次数: {test_count}次")
+        print(f"Bắt đầu kiểm thử độ trễ từ đầu tiên của TTS luồng...")
+        print(f"Văn bản kiểm thử: {test_text}")
+        print(f"Số lần kiểm thử cho mỗi dịch vụ TTS: {test_count} lần")
         
         if not self.config.get("TTS"):
-            print("配置文件中未找到TTS配置")
+            print("Không tìm thấy cấu hình TTS trong tệp cấu hình")
             return
         
-        # 测试每种TTS服务
+        # Kiểm thử từng loại dịch vụ TTS
         self.results = []
         
-        # 测试阿里云TTS
+        # Kiểm thử Aliyun TTS
         result = await self.test_aliyun_tts(test_text, test_count)
         self.results.append(result)
 
-        # 测试阿里云百炼TTS
+        # Kiểm thử Aliyun Bailian TTS
         if self.config.get("TTS", {}).get("AliBLTTS"):
             result = await self.test_alibl_tts(test_text, test_count)
             self.results.append(result)
 
-        # 测试火山引擎TTS
+        # Kiểm thử Volcengine TTS
         result = await self.test_doubao_tts(test_text, test_count)
         self.results.append(result)
         
-        # 测试PaddleSpeech TTS
+        # Kiểm thử PaddleSpeech TTS
         result = await self.test_paddlespeech_tts(test_text, test_count)
         self.results.append(result)
         
-        # 测试Linkerai TTS
+        # Kiểm thử Linkerai TTS
         result = await self.test_linkerai_tts(test_text, test_count)
         self.results.append(result)
         
-        # 测试IndexStreamTTS
+        # Kiểm thử IndexStreamTTS
         result = await self.test_indexstream_tts(test_text, test_count)
         self.results.append(result)
         
-        # 测试讯飞TTS
+        # Kiểm thử Xunfei TTS
         if self.config.get("TTS", {}).get("XunFeiTTS"):
             result = await self.test_xunfei_tts(test_text, test_count)
             self.results.append(result)
         
-        # 打印结果
+        # In kết quả
         self._print_results(test_text, test_count)
 
 
 async def main():
     import argparse
     
-    parser = argparse.ArgumentParser(description="流式TTS首词延迟测试工具")
-    parser.add_argument("--text", help="要测试的文本内容")
-    parser.add_argument("--count", type=int, default=5, help="每个TTS服务的测试次数")
+    parser = argparse.ArgumentParser(description="Công cụ kiểm thử độ trễ từ đầu tiên của TTS luồng")
+    parser.add_argument("--text", help="Nội dung văn bản cần kiểm thử")
+    parser.add_argument("--count", type=int, default=5, help="Số lần kiểm thử cho mỗi dịch vụ TTS")
     
     args = parser.parse_args()
     config = await load_config()

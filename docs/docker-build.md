@@ -1,74 +1,74 @@
-# 本地编译docker镜像方法
+# Hướng dẫn biên dịch Docker image cục bộ
 
-现在本项目已经使用`github`的`自动编译docker镜像`功能，如果您拉取的是项目发行的镜像，您没有自己编译镜像的需求，那就忽略本文档。
+Hiện tại dự án đã sử dụng tính năng `tự động biên dịch Docker image` của `github`. Nếu bạn pull image do dự án phát hành và không có nhu cầu tự biên dịch image, hãy bỏ qua tài liệu này.
 
-如果您修改了源码，然后想采用`docker`的方式部署运行，可以参照以下步骤操作：
+Nếu bạn đã chỉnh sửa mã nguồn và muốn triển khai chạy bằng `docker`, bạn có thể làm theo các bước sau:
 
-## 1、环境准备
+## 1. Chuẩn bị môi trường
 
-安装docker：
+Cài đặt Docker:
 ```bash
 sudo apt-get install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 ```
 
-## 2、编译镜像
+## 2. Biên dịch image
 
-当你修改好代码后，需要编译新的镜像时，需要按照以下步骤操作：
+Khi đã chỉnh sửa xong mã nguồn và cần biên dịch image mới, bạn cần thực hiện theo các bước sau:
 
-准备好你的`你的用户名`和`新的版本号`。
-- 这个`你的用户名`是你在`docker hub`注册的用户名，例如`xiaozhi`。当然，如果你不需要推送到`docker hub`，你可以自由定义。
-- 这个`新的版本号`是你编译的镜像版本，例如`1.2.3`，你可以根据需要自定义或者使用日期格式（例如`20260609`）主要是方便和现在运行的版本号做区分，同时也方便下次回忆你是什么时候构建的，不要和现在你本机运行的版本号相同。
+Chuẩn bị sẵn `ten_nguoi_dung_cua_ban` và `phien_ban_moi`.
+- `ten_nguoi_dung_cua_ban` là tên người dùng bạn đã đăng ký trên `docker hub`, ví dụ `xiaozhi`. Tất nhiên, nếu bạn không cần đẩy lên `docker hub`, bạn có thể tự đặt tùy ý.
+- `phien_ban_moi` là phiên bản image bạn biên dịch, ví dụ `1.2.3`. Bạn có thể tùy chỉnh theo nhu cầu hoặc sử dụng định dạng ngày (ví dụ `20260609`), chủ yếu để dễ phân biệt với phiên bản đang chạy hiện tại, đồng thời giúp bạn dễ nhớ thời điểm đã build ở lần sau. Lưu ý không đặt trùng với phiên bản đang chạy trên máy cục bộ của bạn.
 
-进入`xiaozhi-esp32-server`项目根目录，编译 server 和 web 两个镜像：
+Đi vào thư mục gốc của dự án `xiaozhi-esp32-server`, biên dịch hai image là server và web:
 
 ```bash
-cd 项目根目录
+cd thu_muc_goc_du_an
 
-# 编译server镜像
-docker build -f Dockerfile-server -t 你的用户名/xiaozhi-esp32-server:新的版本号 .
+# Biên dịch server image
+docker build -f Dockerfile-server -t ten_nguoi_dung_cua_ban/xiaozhi-esp32-server:phien_ban_moi .
 
-# 编译web镜像
-docker build -f Dockerfile-web -t 你的用户名/xiaozhi-esp32-server-web:新的版本号 .
+# Biên dịch web image
+docker build -f Dockerfile-web -t ten_nguoi_dung_cua_ban/xiaozhi-esp32-server-web:phien_ban_moi .
 
 ```
 
-## 3、修改docker-compose配置
+## 3. Chỉnh sửa cấu hình docker-compose
 
 ```bash
 cd main/xiaozhi-server
 ```
 
-编辑 `docker-compose_all.yml` 文件，将镜像版本替换为你刚才编译的版本：
+Chỉnh sửa tệp `docker-compose_all.yml`, thay thế phiên bản image bằng phiên bản bạn vừa biên dịch:
 
 ```yaml
 services:
   xiaozhi-esp32-server:
-    image: 你的用户名/xiaozhi-esp32-server:新的版本号   # 修改为你的镜像地址
+    image: ten_nguoi_dung_cua_ban/xiaozhi-esp32-server:phien_ban_moi   # Sửa thành địa chỉ image của bạn
     ...
 
   xiaozhi-esp32-server-web:
-    image: 你的用户名/xiaozhi-esp32-server-web:新的版本号   #修改为你的镜像地址
+    image: ten_nguoi_dung_cua_ban/xiaozhi-esp32-server-web:phien_ban_moi   # Sửa thành địa chỉ image của bạn
     ...
 ```
 
-## 4、重启服务
+## 4. Khởi động lại dịch vụ
 
 ```bash
-# 停止旧容器
+# Dừng container cũ
 docker compose -f docker-compose_all.yml down
 
-# 启动新容器
+# Khởi chạy container mới
 docker compose -f docker-compose_all.yml up -d
 ```
 
-## 5、验证
+## 5. Xác minh
 
-查看日志确认服务启动正常：
+Xem log để xác nhận dịch vụ khởi động bình thường:
 
 ```bash
-# 查看server日志
+# Xem log của server
 docker logs -f -n 50 xiaozhi-esp32-server
 
-# 查看web日志
+# Xem log của web
 docker logs -f -n 50 xiaozhi-esp32-server-web
 ```

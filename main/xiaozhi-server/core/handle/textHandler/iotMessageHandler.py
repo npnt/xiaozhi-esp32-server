@@ -9,7 +9,7 @@ from core.providers.tools.device_iot import handleIotStatus, handleIotDescriptor
 
 
 class IotTextMessageHandler(TextMessageHandler):
-    """IOT消息处理器"""
+    """Trình xử lý tin nhắn IOT"""
 
     @property
     def message_type(self) -> TextMessageType:

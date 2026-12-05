@@ -1,74 +1,74 @@
-# 联网搜索插件使用指南
+# Hướng dẫn sử dụng plugin tìm kiếm trực tuyến
 
-## 功能简介
+## Giới thiệu chức năng
 
-联网搜索插件 `web_search` 支持在对话过程中实时联网搜索信息并返回结果。插件支持三个搜索源：秘塔（Metaso）、Tavily和Serply，用户可根据需要选择其中一个。
+Plugin tìm kiếm trực tuyến `web_search` hỗ trợ tìm kiếm thông tin trực tuyến theo thời gian thực trong quá trình hội thoại và trả về kết quả. Plugin hỗ trợ ba nguồn tìm kiếm: Metaso (秘塔), Tavily và Serply; người dùng có thể chọn một trong số đó tùy theo nhu cầu.
 
-## API Key申请指南
+## Hướng dẫn đăng ký API Key
 
-目前我们适配了`秘塔搜索`、`Tavily搜索`和`Serply搜索`。
-- Tavily搜索：每个月1000次免费额度。
-- 秘塔搜索：拥有较为优质的国内数据源。
-- Serply搜索：返回谷歌搜索结果，注册赠送2500次免费额度，额度用完后需要付费。
+Hiện tại chúng tôi đã tích hợp `Metaso Search`, `Tavily Search` và `Serply Search`.
+- Tavily Search: Miễn phí hạn mức 1000 lượt mỗi tháng.
+- Metaso Search: Sở hữu nguồn dữ liệu nội địa Trung Quốc có chất lượng khá cao.
+- Serply Search: Trả về kết quả tìm kiếm Google, tặng 2500 lượt miễn phí khi đăng ký, sau khi dùng hết hạn mức cần trả phí.
 
-## API Key申请指南
+## Hướng dẫn đăng ký API Key
 
-### 方式一：使用秘塔搜索
+### Cách 1: Sử dụng Metaso Search
 
-- 访问 [秘塔搜索API](https://metaso.cn/search-api/api-keys)，注册并登录账号
-- 在API密钥管理页面，点击"创建新的Key"
-- 复制生成的API Key（以 `mk-` 为前缀），这是配置所需的关键信息
+- Truy cập [Metaso Search API](https://metaso.cn/search-api/api-keys), đăng ký và đăng nhập tài khoản
+- Tại trang quản lý khóa API, nhấn "Tạo Key mới"
+- Sao chép API Key được tạo (có tiền tố `mk-`), đây là thông tin quan trọng cần thiết để cấu hình
 
-### 方式二：使用Tavily搜索
+### Cách 2: Sử dụng Tavily Search
 
-- 访问 [Tavily控制台](https://app.tavily.com/home)，注册并登录账号
-- 在控制台中创建API Key
-- 复制生成的API Key（以 `tvly-` 为前缀），这是配置所需的关键信息
+- Truy cập [Bảng điều khiển Tavily](https://app.tavily.com/home), đăng ký và đăng nhập tài khoản
+- Tạo API Key trong bảng điều khiển
+- Sao chép API Key được tạo (có tiền tố `tvly-`), đây là thông tin quan trọng cần thiết để cấu hình
 
-### 方式三：使用Serply搜索
+### Cách 3: Sử dụng Serply Search
 
-- 访问 [Serply](https://serply.io)，注册并登录账号
-- 在控制台中创建API Key
-- 复制生成的API Key，这是配置所需的关键信息
-- 接口说明见 [Serply文档](https://serply.io/docs)
+- Truy cập [Serply](https://serply.io), đăng ký và đăng nhập tài khoản
+- Tạo API Key trong bảng điều khiển
+- Sao chép API Key được tạo, đây là thông tin quan trọng cần thiết để cấu hình
+- Tài liệu API xem tại [Tài liệu Serply](https://serply.io/docs)
 
-## 配置方式
+## Cách cấu hình
 
-### 方式1. 使用智控台部署（推荐）
+### Cách 1. Triển khai bằng Bảng điều khiển thông minh (khuyến nghị)
 
-- 登录智控台
-- 进入"配置角色"页面，选择要配置的智能体
-- 点击"编辑功能"按钮，在右侧参数配置区域找到"联网搜索"插件
-- 勾选"联网搜索"
-- 填入搜索源（`metaso`、`tavily`或`serply`），并将对应的`API Key`填入配置项
-- 保存配置，再保存智能体配置
+- Đăng nhập Bảng điều khiển thông minh
+- Vào trang "Cấu hình vai trò", chọn tác tử cần cấu hình
+- Nhấn nút "Chỉnh sửa chức năng", tìm plugin "Tìm kiếm trực tuyến" trong khu vực cấu hình tham số bên phải
+- Tích chọn "Tìm kiếm trực tuyến"
+- Điền nguồn tìm kiếm (`metaso`, `tavily` hoặc `serply`) và điền `API Key` tương ứng vào mục cấu hình
+- Lưu cấu hình, sau đó lưu cấu hình tác tử
 
-### 方式2. 单模块xiaozhi-server部署
+### Cách 2. Triển khai đơn mô-đun xiaozhi-server
 
-在 `data/.config.yaml` 中配置：
+Cấu hình trong tệp `data/.config.yaml`:
 
-- 将搜索源填入 `provider`，可选值为 `metaso`、`tavily` 或 `serply`
-- 将申请到的API Key填入 `api_key`
+- Điền nguồn tìm kiếm vào mục `provider`, các giá trị hợp lệ là `metaso`, `tavily` hoặc `serply`
+- Điền API Key đã đăng ký vào mục `api_key`
 
 ```yaml
 plugins:
   web_search:
     provider: "metaso"
-    api_key: "你的API Key"
+    api_key: "API Key của bạn"
 ```
 
-如需自定义返回结果数量和工具描述，可额外配置 `max_results` 和 `description`：
+Nếu muốn tùy chỉnh số lượng kết quả trả về và mô tả công cụ, có thể cấu hình thêm `max_results` và `description`:
 
 ```yaml
 plugins:
   web_search:
     provider: "metaso"
-    description: "联网搜索工具。当用户明确需要联网搜索问题时使用此工具。"
+    description: "Công cụ tìm kiếm trực tuyến. Sử dụng công cụ này khi người dùng cần tìm kiếm thông tin trên mạng một cách rõ ràng."
     max_results: 5
-    api_key: "你的API Key"
+    api_key: "API Key của bạn"
 ```
 
-同时在 `functions` 列表中确保已启用 `web_search`：
+Đồng thời bảo đảm `web_search` đã được bật trong danh sách `functions`:
 
 ```yaml
 plugins:
@@ -76,4 +76,4 @@ plugins:
     - web_search
 ```
 
-配置完成后重启服务即可生效。
+Sau khi cấu hình xong, khởi động lại dịch vụ để áp dụng.

@@ -1,12 +1,12 @@
 """
-TTS上报功能已集成到ConnectionHandler类中。
+Tính năng báo cáo TTS đã được tích hợp vào lớp ConnectionHandler.
 
-上报功能包括：
-1. 每个连接对象拥有自己的上报队列和处理线程
-2. 上报线程的生命周期与连接对象绑定
-3. 使用ConnectionHandler.enqueue_tts_report方法进行上报
+Tính năng báo cáo bao gồm:
+1. Mỗi đối tượng kết nối có hàng đợi báo cáo và luồng xử lý riêng
+2. Vòng đời của luồng báo cáo gắn liền với đối tượng kết nối
+3. Sử dụng phương thức ConnectionHandler.enqueue_tts_report để báo cáo
 
-具体实现请参考core/connection.py中的相关代码。
+Chi tiết triển khai vui lòng tham khảo mã nguồn liên quan trong core/connection.py.
 """
 
 import time
@@ -23,14 +23,14 @@ TAG = __name__
 
 
 async def report(conn: "ConnectionHandler", chat_type, text, audio_data, report_time):
-    """执行聊天记录上报操作
+    """Thực hiện thao tác báo cáo lịch sử trò chuyện
 
     Args:
-        conn: 连接对象
-        chat_type: 上报类型，1为用户(ASR/PCM)，2为智能体(TTS/Opus)，3为工具调用
-        text: 合成文本
-        audio_data: 音频数据（chat_type=1时为PCM格式，chat_type=2时为Opus格式）
-        report_time: 上报时间
+        conn: Đối tượng kết nối
+        chat_type: Loại báo cáo, 1 là người dùng (ASR/PCM), 2 là tác nhân AI (TTS/Opus), 3 là gọi công cụ
+        text: Văn bản tổng hợp
+        audio_data: Dữ liệu âm thanh (định dạng PCM khi chat_type=1, định dạng Opus khi chat_type=2)
+        report_time: Thời gian báo cáo
     """
     try:
         if audio_data:
@@ -43,7 +43,7 @@ async def report(conn: "ConnectionHandler", chat_type, text, audio_data, report_
                 wav_data = None
         else:
             wav_data = None
-        # 执行异步上报
+        # Thực hiện báo cáo bất đồng bộ
         await manage_report(
             mac_address=conn.device_id,
             session_id=conn.session_id,
@@ -53,33 +53,33 @@ async def report(conn: "ConnectionHandler", chat_type, text, audio_data, report_
             report_time=report_time,
         )
     except Exception as e:
-        conn.logger.bind(tag=TAG).error(f"聊天记录上报失败: {e}")
+        conn.logger.bind(tag=TAG).error(f"Báo cáo lịch sử trò chuyện thất bại: {e}")
 
 
 def pcm_to_wav(conn: "ConnectionHandler", pcm_data):
-    """将PCM数据转换为WAV格式的字节流
+    """Chuyển đổi dữ liệu PCM sang luồng byte định dạng WAV
 
     Args:
-        conn: 连接对象
-        pcm_data: PCM音频数据（可能是列表或bytes）
+        conn: Đối tượng kết nối
+        pcm_data: Dữ liệu âm thanh PCM (có thể là list hoặc bytes)
 
     Returns:
-        bytes: WAV格式的音频数据
+        bytes: Dữ liệu âm thanh định dạng WAV
     """
     try:
-        # 处理可能是列表或bytes的PCM数据
+        # Xử lý dữ liệu PCM có thể là list hoặc bytes
         if isinstance(pcm_data, list):
             pcm_data_bytes = b"".join(pcm_data)
         else:
             pcm_data_bytes = pcm_data
 
         if not pcm_data_bytes:
-            raise ValueError("没有有效的PCM数据")
+            raise ValueError("Không có dữ liệu PCM hợp lệ")
 
-        # 创建WAV文件头
+        # Tạo header tệp WAV
         num_samples = len(pcm_data_bytes) // 2  # 16-bit samples
 
-        # WAV文件头
+        # Header tệp WAV
         wav_header = bytearray()
         wav_header.extend(b"RIFF")  # ChunkID
         wav_header.extend((36 + len(pcm_data_bytes)).to_bytes(4, "little"))  # ChunkSize
@@ -95,22 +95,22 @@ def pcm_to_wav(conn: "ConnectionHandler", pcm_data):
         wav_header.extend(b"data")  # Subchunk2ID
         wav_header.extend(len(pcm_data_bytes).to_bytes(4, "little"))  # Subchunk2Size
 
-        # 返回完整的WAV数据
+        # Trả về dữ liệu WAV hoàn chỉnh
         return bytes(wav_header) + pcm_data_bytes
     except Exception as e:
-        conn.logger.bind(tag=TAG).error(f"PCM转WAV失败: {e}", exc_info=True)
+        conn.logger.bind(tag=TAG).error(f"Chuyển đổi PCM sang WAV thất bại: {e}", exc_info=True)
         raise
 
 
 def opus_to_wav(conn: "ConnectionHandler", opus_data):
-    """将Opus数据转换为WAV格式的字节流
+    """Chuyển đổi dữ liệu Opus sang luồng byte định dạng WAV
 
     Args:
-        conn: 连接对象
-        opus_data: Opus音频数据（可能是列表或bytes）
+        conn: Đối tượng kết nối
+        opus_data: Dữ liệu âm thanh Opus (có thể là list hoặc bytes)
 
     Returns:
-        bytes: WAV格式的音频数据
+        bytes: Dữ liệu âm thanh định dạng WAV
     """
     decoder = None
     try:
@@ -123,13 +123,13 @@ def opus_to_wav(conn: "ConnectionHandler", opus_data):
                     pcm_frame = decoder.decode(opus_packet, 960)
                     pcm_data.append(pcm_frame)
                 except opuslib_next.OpusError as e:
-                    conn.logger.bind(tag=TAG).error(f"Opus解码错误: {e}", exc_info=True)
+                    conn.logger.bind(tag=TAG).error(f"Lỗi giải mã Opus: {e}", exc_info=True)
         elif isinstance(opus_data, bytes):
             pcm_frame = decoder.decode(opus_data, 960)
             pcm_data.append(pcm_frame)
 
         if not pcm_data:
-            raise ValueError("没有有效的音频数据")
+            raise ValueError("Không có dữ liệu âm thanh hợp lệ")
 
         pcm_data_bytes = b"".join(pcm_data)
 
@@ -154,46 +154,46 @@ def opus_to_wav(conn: "ConnectionHandler", opus_data):
             try:
                 del decoder
             except Exception as e:
-                conn.logger.bind(tag=TAG).debug(f"释放decoder资源时出错: {e}")
+                conn.logger.bind(tag=TAG).debug(f"Lỗi khi giải phóng tài nguyên decoder: {e}")
 
 
 def enqueue_tts_report(conn: "ConnectionHandler", text, opus_data):
-    """将TTS数据加入上报队列
+    """Đưa dữ liệu TTS vào hàng đợi báo cáo
 
     Args:
-        conn: 连接对象
-        text: 合成文本
-        opus_data: opus音频数据
+        conn: Đối tượng kết nối
+        text: Văn bản tổng hợp
+        opus_data: Dữ liệu âm thanh opus
     """
     if not conn.read_config_from_api or conn.need_bind or not conn.report_tts_enable:
         return
     if conn.chat_history_conf == 0:
         return
     try:
-        # 使用连接对象的队列，传入文本和二进制数据而非文件路径
+        # Sử dụng hàng đợi của đối tượng kết nối, truyền văn bản và dữ liệu nhị phân thay vì đường dẫn tệp
         if conn.chat_history_conf == 2:
             conn.report_queue.put((2, text, opus_data, int(time.time() * 1000)))
             conn.logger.bind(tag=TAG).debug(
-                f"TTS数据已加入上报队列: {conn.device_id}, 音频大小: {len(opus_data)} "
+                f"Đã thêm dữ liệu TTS vào hàng đợi báo cáo: {conn.device_id}, kích thước âm thanh: {len(opus_data)} "
             )
         else:
             conn.report_queue.put((2, text, None, int(time.time() * 1000)))
             conn.logger.bind(tag=TAG).debug(
-                f"TTS数据已加入上报队列: {conn.device_id}, 不上报音频"
+                f"Đã thêm dữ liệu TTS vào hàng đợi báo cáo: {conn.device_id}, không báo cáo âm thanh"
             )
     except Exception as e:
-        conn.logger.bind(tag=TAG).error(f"加入TTS上报队列失败: {text}, {e}")
+        conn.logger.bind(tag=TAG).error(f"Thêm vào hàng đợi báo cáo TTS thất bại: {text}, {e}")
 
 
 def enqueue_tool_report(conn: "ConnectionHandler", tool_name: str, tool_input: dict, tool_result: str = None, report_tool_call: bool = True):
-    """将工具调用数据加入上报队列
+    """Đưa dữ liệu gọi công cụ vào hàng đợi báo cáo
 
     Args:
-        conn: 连接对象
-        tool_name: 工具名称
-        tool_input: 工具输入参数
-        tool_result: 工具执行结果（可选）
-        report_tool_call: 是否上报工具调用本身，默认True；仅上报结果时设为False
+        conn: Đối tượng kết nối
+        tool_name: Tên công cụ
+        tool_input: Tham số đầu vào của công cụ
+        tool_result: Kết quả thực thi công cụ (tùy chọn)
+        report_tool_call: Có báo cáo bản thân lời gọi công cụ hay không, mặc định True; đặt False khi chỉ báo cáo kết quả
     """
     if not conn.read_config_from_api or conn.need_bind:
         return
@@ -203,7 +203,7 @@ def enqueue_tool_report(conn: "ConnectionHandler", tool_name: str, tool_input: d
     try:
         timestamp = int(time.time() * 1000)
 
-        # 构建工具调用内容
+        # Tạo nội dung lời gọi công cụ
         if report_tool_call:
             tool_text = json.dumps(
                 [
@@ -215,38 +215,38 @@ def enqueue_tool_report(conn: "ConnectionHandler", tool_name: str, tool_input: d
             )
             conn.report_queue.put((3, tool_text, None, timestamp))
 
-        # 构建工具结果内容
+        # Tạo nội dung kết quả công cụ
         if tool_result:
             result_display = f'{{"result":"{str(tool_result)}"}}'
             result_content = json.dumps([{"type": "tool_result", "text": result_display}], ensure_ascii=False)
             conn.report_queue.put((3, result_content, None, timestamp + 1))
     except Exception as e:
-        conn.logger.bind(tag=TAG).error(f"加入工具上报队列失败: {e}")
+        conn.logger.bind(tag=TAG).error(f"Thêm vào hàng đợi báo cáo công cụ thất bại: {e}")
 
 
 def enqueue_asr_report(conn: "ConnectionHandler", text, opus_data):
-    """将ASR数据加入上报队列
+    """Đưa dữ liệu ASR vào hàng đợi báo cáo
 
     Args:
-        conn: 连接对象
-        text: 合成文本
-        opus_data: opus音频数据
+        conn: Đối tượng kết nối
+        text: Văn bản tổng hợp
+        opus_data: Dữ liệu âm thanh opus
     """
     if not conn.read_config_from_api or conn.need_bind or not conn.report_asr_enable:
         return
     if conn.chat_history_conf == 0:
         return
     try:
-        # 使用连接对象的队列，传入文本和二进制数据而非文件路径
+        # Sử dụng hàng đợi của đối tượng kết nối, truyền văn bản và dữ liệu nhị phân thay vì đường dẫn tệp
         if conn.chat_history_conf == 2:
             conn.report_queue.put((1, text, opus_data, int(time.time() * 1000)))
             conn.logger.bind(tag=TAG).debug(
-                f"ASR数据已加入上报队列: {conn.device_id}, 音频大小: {len(opus_data)} "
+                f"Đã thêm dữ liệu ASR vào hàng đợi báo cáo: {conn.device_id}, kích thước âm thanh: {len(opus_data)} "
             )
         else:
             conn.report_queue.put((1, text, None, int(time.time() * 1000)))
             conn.logger.bind(tag=TAG).debug(
-                f"ASR数据已加入上报队列: {conn.device_id}, 不上报音频"
+                f"Đã thêm dữ liệu ASR vào hàng đợi báo cáo: {conn.device_id}, không báo cáo âm thanh"
             )
     except Exception as e:
-        conn.logger.bind(tag=TAG).debug(f"加入ASR上报队列失败: {text}, {e}")
+        conn.logger.bind(tag=TAG).debug(f"Thêm vào hàng đợi báo cáo ASR thất bại: {text}, {e}")

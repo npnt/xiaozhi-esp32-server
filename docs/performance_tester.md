@@ -1,19 +1,19 @@
-# 语音识别、大语言模型、非流式语音合成、流式语音合成、视觉模型的性能测试工具使用指南
+# Hướng dẫn sử dụng công cụ kiểm thử hiệu năng cho Nhận dạng giọng nói (ASR), Mô hình ngôn ngữ lớn (LLM), Tổng hợp giọng nói phi luồng, Tổng hợp giọng nói luồng (TTS) và Mô hình thị giác (VLLM)
 
-1.在main/xiaozhi-server目录下创建data目录
-2.在data目录下创建.config.yaml文件
-3.在.data/config.yaml中，写入你的语音识别、大语言模型、流式语音合成、视觉模型的参数
-例如：
+1. Tạo thư mục `data` trong thư mục `main/xiaozhi-server`
+2. Tạo tệp `.config.yaml` trong thư mục `data`
+3. Trong `.data/config.yaml`, điền các tham số cấu hình cho nhận dạng giọng nói, mô hình ngôn ngữ lớn, tổng hợp giọng nói luồng và mô hình thị giác của bạn
+Ví dụ:
 ```
 LLM:
   ChatGLMLLM:
-    # 定义LLM API类型
+    # Định nghĩa loại API của LLM
     type: openai
-    # glm-4-flash 是免费的，但是还是需要注册填写api_key的
-    # 可在这里找到你的api key https://bigmodel.cn/usercenter/proj-mgmt/apikeys
+    # glm-4-flash là miễn phí, nhưng vẫn cần đăng ký và điền api_key
+    # Có thể tìm api key của bạn tại đây https://bigmodel.cn/usercenter/proj-mgmt/apikeys
     model_name: glm-4-flash
     url: https://open.bigmodel.cn/api/paas/v4/
-    api_key: 你的chat-glm web key
+    api_key: API key web chat-glm của bạn
 
 TTS:
 
@@ -21,7 +21,7 @@ VLLM:
 
 ASR:
 ```
-4.在main/xiaozhi-server目录下运行performance_tester.py: 
+4. Chạy `performance_tester.py` trong thư mục `main/xiaozhi-server`: 
 ```
 python performance_tester.py
 ```

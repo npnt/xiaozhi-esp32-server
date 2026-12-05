@@ -11,57 +11,57 @@ from tabulate import tabulate
 from core.utils.llm import create_instance as create_llm_instance
 from config.settings import load_config
 
-# 设置全局日志级别为 WARNING，抑制 INFO 级别日志
+# Đặt mức log toàn cục là WARNING để ẩn log mức INFO
 logging.basicConfig(level=logging.WARNING)
 
-description = "大语言模型性能测试"
+description = "Kiểm thử hiệu năng mô hình ngôn ngữ lớn (LLM)"
 
 
 class LLMPerformanceTester:
     def __init__(self, config):
         self.config = config
-        # 使用更符合智能体场景的测试内容，包含系统提示词
+        # Sử dụng nội dung kiểm thử phù hợp hơn với kịch bản trợ lý AI, bao gồm system prompt
         self.system_prompt = self._load_system_prompt()
         self.test_sentences = self.config.get("module_test", {}).get(
             "test_sentences",
             [
-                "你好，我今天心情不太好，能安慰一下我吗？",
-                "帮我查一下明天的天气如何？",
-                "我想听一个有趣的故事，你能给我讲一个吗？",
-                "现在几点了？今天是星期几？",
-                "我想设置一个明天早上8点的闹钟提醒我开会",
+                "Xin chào, hôm nay tâm trạng tôi không tốt lắm, bạn có thể an ủi tôi không?",
+                "Giúp tôi kiểm tra xem thời tiết ngày mai thế nào nhé?",
+                "Tôi muốn nghe một câu chuyện thú vị, bạn có thể kể cho tôi nghe một câu chuyện không?",
+                "Bây giờ là mấy giờ rồi? Hôm nay là thứ mấy?",
+                "Tôi muốn đặt báo thức lúc 8 giờ sáng mai để nhắc tôi họp",
             ],
         )
         self.results = {}
 
     def _load_system_prompt(self) -> str:
-        """加载系统提示词"""
+        """Tải system prompt"""
         try:
             prompt_file = os.path.join(
                 os.path.dirname(os.path.dirname(__file__)), self.config.get("prompt_template", "agent-base-prompt.txt")
             )
             with open(prompt_file, "r", encoding="utf-8") as f:
                 content = f.read()
-                # 替换模板变量为测试值
+                # Thay thế biến mẫu bằng giá trị kiểm thử
                 content = content.replace(
-                    "{{base_prompt}}", "你是小智，一个聪明可爱的AI助手"
+                    "{{base_prompt}}", "Bạn là Tiểu Trí, một trợ lý AI thông minh và đáng yêu"
                 )
                 content = content.replace(
                     "{{emojiList}}", "😀,😃,😄,😁,😊,😍,🤔,😮,😱,😢,😭,😴,😵,🤗,🙄"
                 )
-                content = content.replace("{{current_time}}", "2024年8月17日 12:30:45")
-                content = content.replace("{{today_date}}", "2024年8月17日")
-                content = content.replace("{{today_weekday}}", "星期六")
-                content = content.replace("{{lunar_date}}", "甲辰年七月十四")
-                content = content.replace("{{local_address}}", "北京市")
-                content = content.replace("{{weather_info}}", "今天晴，25-32℃")
+                content = content.replace("{{current_time}}", "17/08/2024 12:30:45")
+                content = content.replace("{{today_date}}", "17/08/2024")
+                content = content.replace("{{today_weekday}}", "Thứ Bảy")
+                content = content.replace("{{lunar_date}}", "Ngày 14 tháng 7 năm Giáp Thìn")
+                content = content.replace("{{local_address}}", "Hà Nội")
+                content = content.replace("{{weather_info}}", "Hôm nay trời nắng, 25-32℃")
                 return content
         except Exception as e:
-            print(f"无法加载系统提示词文件: {e}")
-            return "你是小智，一个聪明可爱的AI助手。请用温暖友善的语气回复用户。"
+            print(f"Không thể tải tệp system prompt: {e}")
+            return "Bạn là Tiểu Trí, một trợ lý AI thông minh và đáng yêu. Vui lòng trả lời người dùng với giọng điệu ấm áp và thân thiện."
 
     def _collect_response_sync(self, llm, messages, llm_name, sentence_start):
-        """同步收集响应数据的辅助方法"""
+        """Phương thức hỗ trợ thu thập dữ liệu phản hồi đồng bộ"""
         chunks = []
         first_token_received = False
         first_token_time = None
@@ -71,19 +71,19 @@ class LLMPerformanceTester:
             chunk_count = 0
             for chunk in response_generator:
                 chunk_count += 1
-                # 每处理一定数量的chunk就检查一下是否应该中断
+                # Kiểm tra xem có nên ngắt hay không sau mỗi số lượng chunk nhất định
                 if chunk_count % 10 == 0:
-                    # 通过检查当前线程是否被标记为中断来提前退出
+                    # Thoát sớm bằng cách kiểm tra luồng hiện tại có được đánh dấu ngắt hay không
                     import threading
 
                     if (
                         threading.current_thread().ident
                         != threading.main_thread().ident
                     ):
-                        # 如果不是主线程，检查是否应该停止
+                        # Nếu không phải luồng chính, kiểm tra xem có nên dừng không
                         pass
 
-                # 检查chunk是否包含错误信息
+                # Kiểm tra xem chunk có chứa thông tin lỗi không
                 chunk_str = str(chunk)
                 if (
                     "异常" in chunk_str
@@ -91,20 +91,20 @@ class LLMPerformanceTester:
                     or "502" in chunk_str.lower()
                 ):
                     error_msg = chunk_str.lower()
-                    print(f"{llm_name} 响应包含错误信息: {error_msg}")
-                    # 抛出一个包含错误信息的异常
+                    print(f"{llm_name} phản hồi có chứa thông tin lỗi: {error_msg}")
+                    # Ném ra một ngoại lệ chứa thông tin lỗi
                     raise Exception(chunk_str)
 
                 if not first_token_received and chunk.strip() != "":
                     first_token_time = time.time() - sentence_start
                     first_token_received = True
-                    print(f"{llm_name} 首个 Token: {first_token_time:.3f}s")
+                    print(f"{llm_name} Token đầu tiên: {first_token_time:.3f}s")
                 chunks.append(chunk)
         except Exception as e:
-            # 更详细的错误信息
+            # Thông tin lỗi chi tiết hơn
             error_msg = str(e).lower()
-            print(f"{llm_name} 响应收集异常: {error_msg}")
-            # 对于502错误或网络错误，直接抛出异常让上层处理
+            print(f"{llm_name} ngoại lệ khi thu thập phản hồi: {error_msg}")
+            # Đối với lỗi 502 hoặc lỗi mạng, ném trực tiếp ngoại lệ để tầng trên xử lý
             if (
                 "502" in error_msg
                 or "bad gateway" in error_msg
@@ -113,18 +113,18 @@ class LLMPerformanceTester:
                 or "错误" in str(e)
             ):
                 raise e
-            # 对于其他错误，可以返回部分结果
+            # Đối với các lỗi khác, có thể trả về kết quả một phần
             return chunks, first_token_time
 
         return chunks, first_token_time
 
     async def _check_ollama_service(self, base_url: str, model_name: str) -> bool:
-        """异步检查 Ollama 服务状态"""
+        """Kiểm tra bất đồng bộ trạng thái dịch vụ Ollama"""
         async with aiohttp.ClientSession() as session:
             try:
                 async with session.get(f"{base_url}/api/version") as response:
                     if response.status != 200:
-                        print(f"Ollama 服务未启动或无法访问: {base_url}")
+                        print(f"Dịch vụ Ollama chưa khởi động hoặc không thể truy cập: {base_url}")
                         return False
                 async with session.get(f"{base_url}/api/tags") as response:
                     if response.status == 200:
@@ -132,38 +132,38 @@ class LLMPerformanceTester:
                         models = data.get("models", [])
                         if not any(model["name"] == model_name for model in models):
                             print(
-                                f"Ollama 模型 {model_name} 未找到，请先使用 `ollama pull {model_name}` 下载"
+                                f"Không tìm thấy mô hình Ollama {model_name}, vui lòng chạy `ollama pull {model_name}` để tải xuống trước"
                             )
                             return False
                     else:
-                        print("无法获取 Ollama 模型列表")
+                        print("Không thể lấy danh sách mô hình Ollama")
                         return False
                 return True
             except Exception as e:
-                print(f"无法连接到 Ollama 服务: {str(e)}")
+                print(f"Không thể kết nối đến dịch vụ Ollama: {str(e)}")
                 return False
 
     async def _test_single_sentence(
         self, llm_name: str, llm, sentence: str
     ) -> Optional[Dict]:
-        """测试单个句子的性能"""
+        """Kiểm thử hiệu năng cho một câu đơn lẻ"""
         try:
-            print(f"{llm_name} 开始测试: {sentence[:20]}...")
+            print(f"{llm_name} bắt đầu kiểm thử: {sentence[:20]}...")
             sentence_start = time.time()
             first_token_received = False
             first_token_time = None
 
-            # 构建包含系统提示词的消息
+            # Tạo danh sách tin nhắn bao gồm system prompt
             messages = [
                 {"role": "system", "content": self.system_prompt},
                 {"role": "user", "content": sentence},
             ]
 
-            # 使用asyncio.wait_for进行超时控制
+            # Sử dụng asyncio.wait_for để kiểm soát timeout
             try:
                 loop = asyncio.get_event_loop()
                 with concurrent.futures.ThreadPoolExecutor() as executor:
-                    # 创建响应收集任务
+                    # Tạo tác vụ thu thập phản hồi
                     future = executor.submit(
                         self._collect_response_sync,
                         llm,
@@ -172,16 +172,16 @@ class LLMPerformanceTester:
                         sentence_start,
                     )
 
-                    # 使用asyncio.wait_for实现超时控制
+                    # Sử dụng asyncio.wait_for để kiểm soát timeout
                     try:
                         response_chunks, first_token_time = await asyncio.wait_for(
                             asyncio.wrap_future(future), timeout=10.0
                         )
                     except asyncio.TimeoutError:
-                        print(f"{llm_name} 测试超时（10秒），跳过")
-                        # 强制取消future
+                        print(f"{llm_name} kiểm thử quá thời gian (10 giây), bỏ qua")
+                        # Bắt buộc hủy future
                         future.cancel()
-                        # 等待一小段时间确保线程池任务能够响应取消
+                        # Đợi một khoảng thời gian ngắn để đảm bảo tác vụ trong thread pool có thể phản hồi việc hủy
                         try:
                             await asyncio.wait_for(
                                 asyncio.wrap_future(future), timeout=1.0
@@ -191,16 +191,16 @@ class LLMPerformanceTester:
                             concurrent.futures.CancelledError,
                             Exception,
                         ):
-                            # 忽略所有异常，确保程序继续执行
+                            # Bỏ qua mọi ngoại lệ để đảm bảo chương trình tiếp tục thực thi
                             pass
                         return None
 
             except Exception as timeout_error:
-                print(f"{llm_name} 处理异常: {timeout_error}")
+                print(f"{llm_name} lỗi xử lý: {timeout_error}")
                 return None
 
             response_time = time.time() - sentence_start
-            print(f"{llm_name} 完成响应: {response_time:.3f}s")
+            print(f"{llm_name} hoàn tất phản hồi: {response_time:.3f}s")
 
             return {
                 "name": llm_name,
@@ -210,36 +210,36 @@ class LLMPerformanceTester:
             }
         except Exception as e:
             error_msg = str(e).lower()
-            # 检查是否为502错误或网络错误
+            # Kiểm tra xem có phải lỗi 502 hoặc lỗi mạng không
             if (
                 "502" in error_msg
                 or "bad gateway" in error_msg
                 or "error code: 502" in error_msg
             ):
-                print(f"{llm_name} 遇到502错误，跳过测试")
+                print(f"{llm_name} gặp lỗi 502, bỏ qua kiểm thử")
                 return {
                     "name": llm_name,
                     "type": "llm",
                     "errors": 1,
-                    "error_type": "502网络错误",
+                    "error_type": "Lỗi mạng 502",
                 }
-            print(f"{llm_name} 句子测试失败: {str(e)}")
+            print(f"{llm_name} kiểm thử câu thất bại: {str(e)}")
             return None
 
     async def _test_llm(self, llm_name: str, config: Dict) -> Dict:
-        """异步测试单个 LLM 性能"""
+        """Kiểm thử bất đồng bộ hiệu năng của một LLM đơn lẻ"""
         try:
-            # 对于 Ollama，跳过 api_key 检查并进行特殊处理
+            # Đối với Ollama, bỏ qua kiểm tra api_key và xử lý riêng
             if llm_name == "Ollama":
                 base_url = config.get("base_url", "http://localhost:11434")
                 model_name = config.get("model_name")
                 if not model_name:
-                    print("Ollama 未配置 model_name")
+                    print("Ollama chưa cấu hình model_name")
                     return {
                         "name": llm_name,
                         "type": "llm",
                         "errors": 1,
-                        "error_type": "网络错误",
+                        "error_type": "Lỗi mạng",
                     }
 
                 if not await self._check_ollama_service(base_url, model_name):
@@ -247,42 +247,42 @@ class LLMPerformanceTester:
                         "name": llm_name,
                         "type": "llm",
                         "errors": 1,
-                        "error_type": "网络错误",
+                        "error_type": "Lỗi mạng",
                     }
             else:
                 if "api_key" in config and any(
                     x in config["api_key"] for x in ["你的", "placeholder", "sk-xxx"]
                 ):
-                    print(f"跳过未配置的 LLM: {llm_name}")
+                    print(f"Bỏ qua LLM chưa được cấu hình: {llm_name}")
                     return {
                         "name": llm_name,
                         "type": "llm",
                         "errors": 1,
-                        "error_type": "配置错误",
+                        "error_type": "Lỗi cấu hình",
                     }
 
-            # 获取实际类型（兼容旧配置）
+            # Lấy loại thực tế (tương thích cấu hình cũ)
             module_type = config.get("type", llm_name)
             llm = create_llm_instance(module_type, config)
 
-            # 统一使用 UTF-8 编码
+            # Thống nhất sử dụng mã hóa UTF-8
             test_sentences = [
                 s.encode("utf-8").decode("utf-8") for s in self.test_sentences
             ]
 
-            # 创建所有句子的测试任务
+            # Tạo tác vụ kiểm thử cho tất cả các câu
             sentence_tasks = []
             for sentence in test_sentences:
                 sentence_tasks.append(
                     self._test_single_sentence(llm_name, llm, sentence)
                 )
 
-            # 并发执行所有句子测试，并处理可能的异常
+            # Thực thi đồng thời tất cả các bài kiểm thử câu và xử lý các ngoại lệ có thể xảy ra
             sentence_results = await asyncio.gather(
                 *sentence_tasks, return_exceptions=True
             )
 
-            # 处理结果，过滤掉异常和None值
+            # Xử lý kết quả, lọc bỏ ngoại lệ và giá trị None
             valid_results = []
             for result in sentence_results:
                 if isinstance(result, dict) and result is not None:
@@ -290,35 +290,35 @@ class LLMPerformanceTester:
                 elif isinstance(result, Exception):
                     error_msg = str(result).lower()
                     if "502" in error_msg or "bad gateway" in error_msg:
-                        print(f"{llm_name} 遇到502错误，跳过该句子测试")
+                        print(f"{llm_name} gặp lỗi 502, bỏ qua kiểm thử câu này")
                         return {
                             "name": llm_name,
                             "type": "llm",
                             "errors": 1,
-                            "error_type": "502网络错误",
+                            "error_type": "Lỗi mạng 502",
                         }
                     else:
-                        print(f"{llm_name} 句子测试异常: {result}")
+                        print(f"{llm_name} ngoại lệ khi kiểm thử câu: {result}")
 
             if not valid_results:
-                print(f"{llm_name} 无有效数据，可能遇到网络问题或配置错误")
+                print(f"{llm_name} không có dữ liệu hợp lệ, có thể gặp sự cố mạng hoặc lỗi cấu hình")
                 return {
                     "name": llm_name,
                     "type": "llm",
                     "errors": 1,
-                    "error_type": "网络错误",
+                    "error_type": "Lỗi mạng",
                 }
 
-            # 检查有效结果数量，如果太少则认为测试失败
-            if len(valid_results) < len(test_sentences) * 0.3:  # 至少要有30%的成功率
+            # Kiểm tra số lượng kết quả hợp lệ, nếu quá ít thì coi là kiểm thử thất bại
+            if len(valid_results) < len(test_sentences) * 0.3:  # Tỷ lệ thành công tối thiểu 30%
                 print(
-                    f"{llm_name} 成功测试句子过少({len(valid_results)}/{len(test_sentences)})，可能网络不稳定或接口有问题"
+                    f"{llm_name} số câu kiểm thử thành công quá ít ({len(valid_results)}/{len(test_sentences)}), có thể mạng không ổn định hoặc API có vấn đề"
                 )
                 return {
                     "name": llm_name,
                     "type": "llm",
                     "errors": 1,
-                    "error_type": "网络错误",
+                    "error_type": "Lỗi mạng",
                 }
 
             first_token_times = [
@@ -328,7 +328,7 @@ class LLMPerformanceTester:
             ]
             response_times = [r["response_time"] for r in valid_results]
 
-            # 过滤异常数据（超出3个标准差的数据）
+            # Lọc dữ liệu bất thường (dữ liệu vượt quá 3 độ lệch chuẩn)
             if len(response_times) > 1:
                 mean = statistics.mean(response_times)
                 stdev = statistics.stdev(response_times)
@@ -351,12 +351,12 @@ class LLMPerformanceTester:
         except Exception as e:
             error_msg = str(e).lower()
             if "502" in error_msg or "bad gateway" in error_msg:
-                print(f"LLM {llm_name} 遇到502错误，跳过测试")
+                print(f"LLM {llm_name} gặp lỗi 502, bỏ qua kiểm thử")
             else:
-                print(f"LLM {llm_name} 测试失败: {str(e)}")
-            error_type = "网络错误"
+                print(f"LLM {llm_name} kiểm thử thất bại: {str(e)}")
+            error_type = "Lỗi mạng"
             if "timeout" in str(e).lower():
-                error_type = "超时连接"
+                error_type = "Quá thời gian kết nối"
             return {
                 "name": llm_name,
                 "type": "llm",
@@ -365,25 +365,25 @@ class LLMPerformanceTester:
             }
 
     def _print_results(self):
-        """打印测试结果"""
+        """In kết quả kiểm thử"""
         print("\n" + "=" * 50)
-        print("LLM 性能测试结果")
+        print("Kết quả kiểm thử hiệu năng LLM")
         print("=" * 50)
 
         if not self.results:
-            print("没有可用的测试结果")
+            print("Không có kết quả kiểm thử khả dụng")
             return
 
-        headers = ["模型名称", "平均响应时间(s)", "首Token时间(s)", "成功率", "状态"]
+        headers = ["Tên mô hình", "Thời gian phản hồi TB (s)", "Thời gian Token đầu (s)", "Tỷ lệ thành công", "Trạng thái"]
         table_data = []
 
-        # 收集所有数据并分类
+        # Thu thập toàn bộ dữ liệu và phân loại
         valid_results = []
         error_results = []
 
         for name, data in self.results.items():
             if data["errors"] == 0:
-                # 正常结果
+                # Kết quả bình thường
                 avg_response = f"{data['avg_response']:.3f}"
                 avg_first_token = (
                     f"{data['avg_first_token']:.3f}"
@@ -391,9 +391,9 @@ class LLMPerformanceTester:
                     else "-"
                 )
                 success_rate = data.get("success_rate", "N/A")
-                status = "✅ 正常"
+                status = "✅ Bình thường"
 
-                # 保存用于排序的值
+                # Lưu giá trị dùng để sắp xếp
                 first_token_value = (
                     data["avg_first_token"]
                     if data["avg_first_token"] > 0
@@ -411,23 +411,23 @@ class LLMPerformanceTester:
                     }
                 )
             else:
-                # 错误结果
+                # Kết quả lỗi
                 avg_response = "-"
                 avg_first_token = "-"
                 success_rate = "0/5"
 
-                # 获取具体错误类型
-                error_type = data.get("error_type", "网络错误")
+                # Lấy loại lỗi cụ thể
+                error_type = data.get("error_type", "Lỗi mạng")
                 status = f"❌ {error_type}"
 
                 error_results.append(
                     [name, avg_response, avg_first_token, success_rate, status]
                 )
 
-        # 按首Token时间升序排序
+        # Sắp xếp tăng dần theo thời gian Token đầu
         valid_results.sort(key=lambda x: x["sort_key"])
 
-        # 将排序后的有效结果转换为表格数据
+        # Chuyển đổi kết quả hợp lệ đã sắp xếp thành dữ liệu bảng
         for result in valid_results:
             table_data.append(
                 [
@@ -439,99 +439,99 @@ class LLMPerformanceTester:
                 ]
             )
 
-        # 将错误结果添加到表格数据末尾
+        # Thêm kết quả lỗi vào cuối dữ liệu bảng
         table_data.extend(error_results)
 
         print(tabulate(table_data, headers=headers, tablefmt="grid"))
-        print("\n测试说明:")
-        print("- 测试内容：包含完整系统提示词的智能体对话场景")
-        print("- 超时控制：单个请求最大等待时间为10秒")
-        print("- 错误处理：自动跳过502错误和网络异常的模型")
-        print("- 成功率：成功响应的句子数量/总测试句子数量")
-        print("\n测试完成！")
+        print("\nHướng dẫn kiểm thử:")
+        print("- Nội dung kiểm thử: Kịch bản hội thoại trợ lý AI kèm system prompt đầy đủ")
+        print("- Kiểm soát timeout: Thời gian chờ tối đa cho một yêu cầu là 10 giây")
+        print("- Xử lý lỗi: Tự động bỏ qua các mô hình gặp lỗi 502 và bất thường mạng")
+        print("- Tỷ lệ thành công: Số câu phản hồi thành công / tổng số câu kiểm thử")
+        print("\nKiểm thử hoàn tất!")
 
     async def run(self):
-        """执行全量异步测试"""
-        print("开始筛选可用 LLM 模块...")
+        """Thực thi kiểm thử bất đồng bộ toàn bộ"""
+        print("Bắt đầu lọc các mô-đun LLM khả dụng...")
 
-        # 创建所有测试任务
+        # Tạo tất cả các tác vụ kiểm thử
         all_tasks = []
 
-        # LLM 测试任务
+        # Tác vụ kiểm thử LLM
         if self.config.get("LLM") is not None:
             for llm_name, config in self.config.get("LLM", {}).items():
-                # 检查配置有效性
+                # Kiểm tra tính hợp lệ của cấu hình
                 if llm_name == "CozeLLM":
                     if any(x in config.get("bot_id", "") for x in ["你的"]) or any(
                         x in config.get("user_id", "") for x in ["你的"]
                     ):
-                        print(f"LLM {llm_name} 未配置 bot_id/user_id，已跳过")
+                        print(f"LLM {llm_name} chưa cấu hình bot_id/user_id, đã bỏ qua")
                         continue
                 elif "api_key" in config and any(
                     x in config["api_key"] for x in ["你的", "placeholder", "sk-xxx"]
                 ):
-                    print(f"LLM {llm_name} 未配置 api_key，已跳过")
+                    print(f"LLM {llm_name} chưa cấu hình api_key, đã bỏ qua")
                     continue
 
-                # 对于 Ollama，先检查服务状态
+                # Đối với Ollama, kiểm tra trạng thái dịch vụ trước
                 if llm_name == "Ollama":
                     base_url = config.get("base_url", "http://localhost:11434")
                     model_name = config.get("model_name")
                     if not model_name:
-                        print("Ollama 未配置 model_name")
+                        print("Ollama chưa cấu hình model_name")
                         continue
 
                     if not await self._check_ollama_service(base_url, model_name):
                         continue
 
-                print(f"添加 LLM 测试任务: {llm_name}")
+                print(f"Thêm tác vụ kiểm thử LLM: {llm_name}")
                 all_tasks.append(self._test_llm(llm_name, config))
 
-        print(f"\n找到 {len(all_tasks)} 个可用 LLM 模块")
-        print("\n开始并发测试所有模块...\n")
+        print(f"\nTìm thấy {len(all_tasks)} mô-đun LLM khả dụng")
+        print("\nBắt đầu kiểm thử đồng thời tất cả các mô-đun...\n")
 
-        # 并发执行所有测试任务，但为每个任务设置独立超时
+        # Thực thi đồng thời tất cả các tác vụ kiểm thử, nhưng đặt timeout riêng cho từng tác vụ
         async def test_with_timeout(task, timeout=30):
-            """为每个测试任务添加超时保护"""
+            """Thêm cơ chế bảo vệ timeout cho mỗi tác vụ kiểm thử"""
             try:
                 return await asyncio.wait_for(task, timeout=timeout)
             except asyncio.TimeoutError:
-                print(f"测试任务超时（{timeout}秒），跳过")
+                print(f"Tác vụ kiểm thử quá thời gian ({timeout} giây), bỏ qua")
                 return {
                     "name": "Unknown",
                     "type": "llm",
                     "errors": 1,
-                    "error_type": "超时连接",
+                    "error_type": "Quá thời gian kết nối",
                 }
             except Exception as e:
-                print(f"测试任务异常: {str(e)}")
+                print(f"Lỗi ngoại lệ tác vụ kiểm thử: {str(e)}")
                 return {
                     "name": "Unknown",
                     "type": "llm",
                     "errors": 1,
-                    "error_type": "网络错误",
+                    "error_type": "Lỗi mạng",
                 }
 
-        # 为每个任务包装超时保护
+        # Bọc bảo vệ timeout cho mỗi tác vụ
         protected_tasks = [test_with_timeout(task) for task in all_tasks]
 
-        # 并发执行所有测试任务
+        # Thực thi đồng thời tất cả các tác vụ kiểm thử
         all_results = await asyncio.gather(*protected_tasks, return_exceptions=True)
 
-        # 处理结果
+        # Xử lý kết quả
         for result in all_results:
             if isinstance(result, dict):
                 if result.get("errors") == 0:
                     self.results[result["name"]] = result
                 else:
-                    # 即使有错误也记录，用于显示失败状态
+                    # Vẫn ghi lại ngay cả khi có lỗi để hiển thị trạng thái thất bại
                     if result.get("name") != "Unknown":
                         self.results[result["name"]] = result
             elif isinstance(result, Exception):
-                print(f"测试结果处理异常: {str(result)}")
+                print(f"Lỗi ngoại lệ khi xử lý kết quả kiểm thử: {str(result)}")
 
-        # 打印结果
-        print("\n生成测试报告...")
+        # In kết quả
+        print("\nĐang tạo báo cáo kiểm thử...")
         self._print_results()
 
 

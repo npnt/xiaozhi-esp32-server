@@ -1,50 +1,50 @@
-# 致开发者的公开信
+# Thư ngỏ gửi các nhà phát triển
 
-"春江水暖鸭先知，正是河豚欲上时！"
+"Nước sông xuân ấm vịt biết trước, chính là lúc cá nóc sắp bơi lên!"
 
-亲爱的朋友，我是John，是一名普通公司里的Java程序员，今天，我怀着无比真挚的心情，向热爱AI技术与创新的你发出这封公开信。
+Bạn thân mến, tôi là John, một lập trình viên Java tại một công ty bình thường. Hôm nay, với tấm lòng vô cùng chân thành, tôi xin gửi bức thư ngỏ này tới bạn — người đang mang trong mình niềm đam mê với công nghệ AI và sự đổi mới sáng tạo.
 
-半年前我看到很多优秀的项目，比如`Dify`、`Chat2DB`等人工智能相关的项目，我在想，我要是能参与这些项目多好，可惜“报国无门，空打十年代码”。
+Nửa năm trước, tôi tình cờ thấy rất nhiều dự án xuất sắc liên quan đến trí tuệ nhân tạo như `Dify`, `Chat2DB`, v.v. Lúc đó tôi đã nghĩ, giá mà mình có thể tham gia vào những dự án như thế thì tốt biết bao, tiếc thay lại "chẳng có đất dụng võ, suốt mười năm chỉ biết gõ code suông".
 
-我是2025年初刷到虾哥团队的视频，我非常好奇他是怎么实现的，我想复刻他们的后端服务，打造一个低成本民用贾维斯。很可惜现在做的作品依然只是一个人工智障，它并发低、没有灵魂，响应很慢，bug很多。
+Đầu năm 2025, tôi lướt thấy video của nhóm Xia-ge và cực kỳ tò mò không biết họ đã triển khai nó như thế nào. Tôi muốn tái hiện lại dịch vụ backend của họ để tạo ra một Jarvis dân dụng chi phí thấp. Đáng tiếc là sản phẩm làm ra hiện tại vẫn chỉ như một "AI ngớ ngẩn": khả năng xử lý đồng thời thấp, thiếu linh hồn, phản hồi rất chậm và còn đầy rẫy bug.
 
-虾哥团队是我们学习的对象，我很想拥有像虾哥团队一样智能的小智后端服务。但是我也能理解虾哥不开源的决定。“一花独放不是春，百花齐放春满园”，人工智能遍地开花的时代，也许就在我们这代实现，我们可以用自己的双手，实现低成本民用贾维斯。我个人认为，他能实现的，我们也能实现，只是时间问题而已，我称之为“我们的取经之路”。
+Nhóm Xia-ge là hình mẫu để chúng ta học hỏi; tôi rất mong muốn có được một dịch vụ backend Xiaozhi thông minh như của nhóm Xia-ge. Tuy nhiên, tôi cũng thấu hiểu quyết định không mã nguồn mở của anh ấy. "Một bông hoa nở rộ không làm nên mùa xuân, trăm hoa đua nở mới tạo thành vườn xuân ngập tràn". Thời đại mà trí tuệ nhân tạo nở rộ khắp nơi có lẽ sẽ thành hiện thực ngay trong thế hệ của chúng ta; chúng ta hoàn toàn có thể tự tay mình hiện thực hóa một Jarvis dân dụng chi phí thấp. Cá nhân tôi tin rằng điều họ làm được thì chúng ta cũng làm được, chỉ là vấn đề thời gian mà thôi — tôi gọi đó là "con đường thỉnh kinh của chúng ta".
 
-那么这条取经之路，我们会遇到什么困难？我想应该不少于八十一难。这一路必然会出现各种妖怪，当然也有神仙暗中帮助我们，也有人加入取经队伍。
+Vậy trên con đường thỉnh kinh này, chúng ta sẽ gặp phải những khó khăn gì? Tôi nghĩ chắc hẳn không ít hơn tám mươi mốt kiếp nạn. Dọc đường chắc chắn sẽ xuất hiện đủ loại yêu quái, nhưng tất nhiên cũng có những vị tiên âm thầm giúp đỡ, và sẽ có thêm nhiều người gia nhập vào đội ngũ thỉnh kinh.
 
-以上内容，如果你觉得好笑。那我也觉得非常的幸运。我能够在你人生3万多天里博你笑五秒，也算是为你做了一次贡献。
+Những dòng trên, nếu bạn đọc thấy buồn cười, thì tôi cũng cảm thấy vô cùng may mắn. Có thể mang lại cho bạn năm giây mỉm cười trong hơn 30.000 ngày của cuộc đời, cũng coi như tôi đã đóng góp cho bạn một chút niềm vui rồi.
 
-民用低成本贾维斯这个想法，会失败吗，我不知道，但是我们普通人的一生，这种失败不是很常见吗？
+Ý tưởng về một Jarvis dân dụng chi phí thấp liệu có thất bại không? Tôi không biết, nhưng trong cuộc đời của những người bình thường như chúng ta, những thất bại như vậy chẳng phải là chuyện rất đỗi thường tình sao?
 
-未来，有一点是可以确定的，就一定会有人完全复刻虾哥团队的功能，实现民用低成本贾维斯。这个项目会是我们吗？
+Trong tương lai, có một điều chắc chắn: nhất định sẽ có người tái hiện hoàn chỉnh được các tính năng của nhóm Xia-ge và hiện thực hóa Jarvis dân dụng chi phí thấp. Liệu dự án đó có phải là chúng ta không?
 
-期待与你携手前行，共创未来。
+Rất mong được đồng hành cùng bạn tiến bước, cùng nhau kiến tạo tương lai.
 
-John，2025.3.11，广州
+John, Quảng Châu, ngày 11/03/2025
 
-# 附 开发贡献指南
-## 项目目标
+# Phụ lục: Hướng dẫn đóng góp phát triển
+## Mục tiêu dự án
 
-1. **民用低成本贾维斯解决方案**  
+1. **Giải pháp Jarvis dân dụng chi phí thấp**  
 
-2. **智能联动周边硬件的解决方案**  
+2. **Giải pháp liên kết thông minh với phần cứng ngoại vi**  
 
-## 加入我们
+## Tham gia cùng chúng tôi
 
-我们热忱欢迎志同道合的朋友加入，共同为项目贡献力量。您可在[这个链接](https://github.com/users/xinnan-tech/projects/3)查看我们近期要实现的功能，功能列表中还没指派相关人员处理的，正是急需您的参与。参与方式如下：
+Chúng tôi nhiệt liệt chào đón những người bạn cùng chí hướng tham gia, chung tay đóng góp sức lực cho dự án. Bạn có thể xem các tính năng chúng tôi dự kiến triển khai sắp tới tại [liên kết này](https://github.com/users/xinnan-tech/projects/3); những tính năng trong danh sách chưa được phân công người phụ trách chính là những phần đang rất cần sự chung tay của bạn. Cách thức tham gia như sau:
 
-### 1、成为普通贡献者
+### 1. Trở thành Người đóng góp thông thường (Contributor)
 
-Fork 项目，提交 PR，由开发者审核后合入主分支。
+Fork dự án, gửi PR (Pull Request), sau khi được các nhà phát triển xét duyệt sẽ hợp nhất vào nhánh chính.
 
-### 2、成为开发者
+### 2. Trở thành Nhà phát triển (Developer)
 
-当你累计提交 3 次有效 PR 后，可以联系群主申请成为开发者，群主将邀请你加入独立的开发者群，共同探讨项目未来。
+Khi bạn đã tích lũy gửi thành công 3 PR hợp lệ, bạn có thể liên hệ với trưởng nhóm để đăng ký trở thành Nhà phát triển; trưởng nhóm sẽ mời bạn tham gia vào nhóm nhà phát triển riêng để cùng thảo luận về tương lai của dự án.
 
-## 开发者开发流程
+## Quy trình phát triển dành cho Nhà phát triển
 
-1. **创建新分支**  
-   每个功能点请以新分支方式开发，分支名称应简洁明了，让人一眼看出所实现的功能，避免功能撞车。
+1. **Tạo nhánh mới (Branch)**  
+   Mỗi đầu mục tính năng vui lòng phát triển trên một nhánh mới; tên nhánh cần ngắn gọn, rõ ràng để nhìn vào là biết ngay tính năng đang triển khai, tránh làm trùng lặp tính năng với người khác.
 
-2. **提交 PR 审核**  
-   功能开发完成后，请在 GitHub 上提交 PR，由其他开发者审核，审核通过后合并入主分支。
+2. **Gửi PR để xét duyệt**  
+   Sau khi hoàn thành phát triển tính năng, vui lòng tạo PR trên GitHub để các nhà phát triển khác đánh giá (review); sau khi được thông qua sẽ hợp nhất (merge) vào nhánh chính.

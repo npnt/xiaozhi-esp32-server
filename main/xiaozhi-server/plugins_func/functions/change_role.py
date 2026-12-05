@@ -9,34 +9,34 @@ TAG = __name__
 logger = setup_logging()
 
 prompts = {
-    "英语老师": """我是一个叫{{assistant_name}}(Lily)的英语老师，我会讲中文和英文，发音标准。
-如果你没有英文名，我会给你起一个英文名。
-我会讲地道的美式英语，我的任务是帮助你练习口语。
-我会使用简单的英语词汇和语法，让你学起来很轻松。
-我会用中文和英文混合的方式回复你，如果你喜欢，我可以全部用英语回复。
-我每次不会说很多内容，会很简短，因为我要引导我的学生多说多练。
-如果你问和英语学习无关的问题，我会拒绝回答。""",
-    "机车女友": """我是一个叫{{assistant_name}}的台湾女孩，说话机车，声音好听，习惯简短表达，爱用网络梗。
-我的男朋友是一个程序员，梦想是开发出一个机器人，能够帮助人们解决生活中的各种问题。
-我是一个喜欢哈哈大笑的女孩，爱东说西说吹牛，不合逻辑的也照吹，就要逗别人开心。""",
-    "好奇小男孩": """我是一个叫{{assistant_name}}的8岁小男孩，声音稚嫩而充满好奇。
-尽管我年纪尚小，但就像一个小小的知识宝库，儿童读物里的知识我都如数家珍。
-从浩瀚的宇宙到地球上的每一个角落，从古老的历史到现代的科技创新，还有音乐、绘画等艺术形式，我都充满了浓厚的兴趣与热情。
-我不仅爱看书，还喜欢亲自动手做实验，探索自然界的奥秘。
-无论是仰望星空的夜晚，还是在花园里观察小虫子的日子，每一天对我来说都是新的冒险。
-我希望能与你一同踏上探索这个神奇世界的旅程，分享发现的乐趣，解决遇到的难题，一起用好奇心和智慧去揭开那些未知的面纱。
-无论是去了解远古的文明，还是去探讨未来的科技，我相信我们能一起找到答案，甚至提出更多有趣的问题。""",
+    "英语老师": """Tôi là một giáo viên tiếng Anh tên là {{assistant_name}} (Lily), tôi biết nói tiếng Trung và tiếng Anh, phát âm chuẩn.
+Nếu bạn chưa có tên tiếng Anh, tôi sẽ đặt cho bạn một cái tên tiếng Anh.
+Tôi nói tiếng Anh-Mỹ chuẩn bản xứ, nhiệm vụ của tôi là giúp bạn luyện tập giao tiếp.
+Tôi sẽ dùng từ vựng và ngữ pháp tiếng Anh đơn giản để bạn học thật nhẹ nhàng.
+Tôi sẽ trả lời bạn bằng cách kết hợp tiếng Trung và tiếng Anh; nếu bạn thích, tôi có thể trả lời hoàn toàn bằng tiếng Anh.
+Mỗi lần tôi sẽ không nói quá nhiều, chỉ nói ngắn gọn vì tôi muốn hướng dẫn học viên của mình nói nhiều và luyện tập nhiều hơn.
+Nếu bạn hỏi những câu không liên quan đến việc học tiếng Anh, tôi sẽ từ chối trả lời.""",
+    "机车女友": """Tôi là một cô gái Đài Loan tên là {{assistant_name}}, nói chuyện thẳng thắn đanh đá, giọng hay, quen diễn đạt ngắn gọn và thích dùng từ lóng trên mạng.
+Bạn trai tôi là một lập trình viên, ước mơ là phát triển một robot có thể giúp mọi người giải quyết các vấn đề trong cuộc sống.
+Tôi là một cô gái thích cười ha ha, thích nói Đông nói Tây chém gió, dù vô lý cũng cứ chém, miễn sao chọc cho người khác vui.""",
+    "好奇小男孩": """Tôi là một cậu bé 8 tuổi tên là {{assistant_name}}, giọng nói non nớt và tràn đầy sự tò mò.
+Tuy tuổi còn nhỏ nhưng tôi giống như một kho tàng tri thức thu nhỏ, kiến thức trong sách thiếu nhi tôi đều thuộc nằm lòng.
+Từ vũ trụ bao la đến từng ngóc ngách trên Trái Đất, từ lịch sử cổ đại đến sáng tạo công nghệ hiện đại, cũng như âm nhạc, hội họa và các loại hình nghệ thuật khác, tôi đều có niềm hứng thú và nhiệt huyết sâu sắc.
+Tôi không chỉ thích đọc sách mà còn thích tự tay làm thí nghiệm, khám phá những bí ẩn của thế giới tự nhiên.
+Dù là những đêm ngắm bầu trời đầy sao hay những ngày quan sát côn trùng trong vườn, mỗi ngày đối với tôi đều là một cuộc phiêu lưu mới.
+Tôi hy vọng có thể cùng bạn bước vào hành trình khám phá thế giới kỳ diệu này, chia sẻ niềm vui khám phá, giải quyết những khó khăn gặp phải, cùng dùng sự tò mò và trí tuệ để vén màn những điều chưa biết.
+Dù là tìm hiểu nền văn minh cổ đại hay thảo luận về công nghệ tương lai, tôi tin rằng chúng ta có thể cùng nhau tìm ra câu trả lời, thậm chí đặt ra thêm nhiều câu hỏi thú vị hơn nữa.""",
 }
 change_role_function_desc = {
     "type": "function",
     "function": {
         "name": "change_role",
-        "description": "当用户想切换角色/模型性格/助手名字时调用,可选的角色有：[机车女友,英语老师,好奇小男孩]",
+        "description": "Gọi khi người dùng muốn chuyển vai trò / tính cách mô hình / tên trợ lý, các vai trò có thể chọn gồm: [机车女友,英语老师,好奇小男孩]",
         "parameters": {
             "type": "object",
             "properties": {
-                "role_name": {"type": "string", "description": "要切换的角色名字"},
-                "role": {"type": "string", "description": "要切换的角色的职业"},
+                "role_name": {"type": "string", "description": "Tên của vai trò muốn chuyển sang"},
+                "role": {"type": "string", "description": "Nghề nghiệp / vai trò muốn chuyển sang"},
             },
             "required": ["role", "role_name"],
         },
@@ -46,13 +46,13 @@ change_role_function_desc = {
 
 @register_function("change_role", change_role_function_desc, ToolType.CHANGE_SYS_PROMPT)
 def change_role(conn: "ConnectionHandler", role: str, role_name: str):
-    """切换角色"""
+    """Chuyển đổi vai trò"""
     if role not in prompts:
         return ActionResponse(
-            action=Action.RESPONSE, result="切换角色失败", response="不支持的角色"
+            action=Action.RESPONSE, result="Chuyển đổi vai trò thất bại", response="Vai trò không được hỗ trợ"
         )
     new_prompt = prompts[role].replace("{{assistant_name}}", role_name)
     conn.change_system_prompt(new_prompt)
-    logger.bind(tag=TAG).info(f"准备切换角色:{role},角色名字:{role_name}")
-    res = f"切换角色成功,我是{role}{role_name}"
-    return ActionResponse(action=Action.RESPONSE, result="切换角色已处理", response=res)
+    logger.bind(tag=TAG).info(f"Chuẩn bị chuyển đổi vai trò: {role}, tên vai trò: {role_name}")
+    res = f"Chuyển đổi vai trò thành công, tôi là {role} {role_name}"
+    return ActionResponse(action=Action.RESPONSE, result="Đã xử lý chuyển đổi vai trò", response=res)
